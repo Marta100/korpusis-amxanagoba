@@ -1,0 +1,123 @@
+export type Locale = "ka" | "en";
+/** Seed data is bilingual; text typed by users is a plain string. */
+export type LocalizedText = string | { ka: string; en: string };
+
+export const ROLES = ["resident", "chairperson"] as const;
+export type Role = (typeof ROLES)[number];
+
+export const EXPENSE_CATEGORIES = ["elevator", "cleaning", "security", "lighting", "utilities", "repairs", "other"] as const;
+export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
+
+export const ISSUE_CATEGORIES = ["elevator", "lighting", "plumbing", "cleaning", "security", "other"] as const;
+export type IssueCategory = (typeof ISSUE_CATEGORIES)[number];
+
+export const ISSUE_STATUSES = ["new", "in_progress", "resolved"] as const;
+export type IssueStatus = (typeof ISSUE_STATUSES)[number];
+
+export const PRIORITIES = ["low", "medium", "high"] as const;
+export type Priority = (typeof PRIORITIES)[number];
+
+export type PaymentMethod = "online" | "cash" | "transfer";
+export type PaymentStatus = "paid" | "pending" | "overdue";
+
+// ---- MongoDB documents. Money is always stored in tetri (1 GEL = 100 tetri). ----
+
+export interface BuildingDoc {
+  _id: string;
+  name: LocalizedText;
+  address: LocalizedText;
+  inviteCode: string;
+  floors: number;
+  monthlyFee: number;
+  dueDay: number;
+  openingBalance: number;
+  /** First billed month, "YYYY-MM". */
+  billingStart: string;
+}
+
+export interface ApartmentDoc {
+  _id: string;
+  buildingId: string;
+  number: number;
+  floor: number;
+  areaM2: number;
+  owner: LocalizedText;
+  phone: string;
+}
+
+export interface UserDoc {
+  _id: string;
+  buildingId: string;
+  apartmentId: string;
+  apartmentNumber: number;
+  name: LocalizedText;
+  email: string;
+  role: Role;
+  /** Sign-in methods linked to this user. Google will add { provider: "google", providerId: sub }. */
+  identities: { provider: string; providerId: string }[];
+  passwordHash?: string;
+  isDemo?: boolean;
+  createdAt: Date;
+}
+
+export interface PaymentDoc {
+  _id: string;
+  buildingId: string;
+  apartmentId: string;
+  /** The month being paid for, "YYYY-MM". */
+  period: string;
+  amount: number;
+  method: PaymentMethod;
+  /** Calendar date of the payment, "YYYY-MM-DD". */
+  paidOn: string;
+  recordedBy: string | null;
+}
+
+export interface ExpenseDoc {
+  _id: string;
+  buildingId: string;
+  title: LocalizedText;
+  description: LocalizedText;
+  category: ExpenseCategory;
+  amount: number;
+  date: string;
+  receiptUrl?: string;
+  createdAt: Date;
+}
+
+export interface Author {
+  userId: string;
+  name: LocalizedText;
+  role: Role;
+  apartmentNumber: number;
+}
+
+export interface IssueDoc {
+  _id: string;
+  buildingId: string;
+  title: LocalizedText;
+  description: LocalizedText;
+  location: LocalizedText;
+  floor: number | null;
+  category: IssueCategory;
+  priority: Priority;
+  status: IssueStatus;
+  photoUrl?: string;
+  reporter: Author;
+  votes: string[];
+  history: { status: IssueStatus; at: Date; by: Author }[];
+  comments: { id: string; author: Author; text: LocalizedText; at: Date }[];
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface FileDoc {
+  _id: string;
+  buildingId: string;
+  contentType: string;
+  data: import("mongodb").Binary;
+  uploadedBy: string;
+  createdAt: Date;
+}
+
+export type ActionResult = { ok: true; id?: string } | { ok: false; error: string };

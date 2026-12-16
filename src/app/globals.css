@@ -1,0 +1,46 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-georgian), system-ui, sans-serif;
+  --color-canvas: #f3f6f5;
+  --color-surface: #ffffff;
+  --color-line: #dfe7e5;
+  --color-ink: #17302d;
+  --color-muted: #566b68;
+  --color-brand-50: #e7f5f3;
+  --color-brand-100: #cbe9e5;
+  --color-brand-500: #0f9a8d;
+  --color-brand-700: #0f766e;
+  --color-brand-800: #115e58;
+  --color-brand-950: #0b3834;
+  --color-expense: #eb6834;
+  --color-paid: #176b45;
+  --color-paid-bg: #e2f4ea;
+  --color-pending: #875300;
+  --color-pending-bg: #fdf0d3;
+  --color-overdue: #b02a2a;
+  --color-overdue-bg: #fde7e5;
+}
+
+@layer base {
+  body { background: var(--color-canvas); color: var(--color-ink); -webkit-font-smoothing: antialiased; }
+  button, select, summary { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-brand-700); outline-offset: 2px; }
+  dialog::backdrop { background: rgb(11 56 52 / 0.45); }
+}
+
+@layer components {
+  .container-page { @apply mx-auto w-full max-w-[96rem] px-4 sm:px-6 lg:px-8; }
+  .card { @apply rounded-xl border border-line bg-surface; }
+  .btn, .btn-primary, .btn-secondary, .btn-danger { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:opacity-60; }
+  .btn-primary { @apply bg-brand-700 text-white hover:bg-brand-800; }
+  .btn-secondary { @apply border border-line bg-surface hover:bg-canvas; }
+  .btn-danger { @apply bg-overdue text-white hover:bg-[#8f2020]; }
+  .input { @apply block min-h-10 w-full rounded-lg border border-[#b9c8c5] bg-surface px-3 py-2 text-base sm:text-sm; }
+  .chip { @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+}
