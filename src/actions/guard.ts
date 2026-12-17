@@ -1,9 +1,13 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
 import { getCurrentUser } from "@/lib/auth/session";
-import type { ActionResult, Role, UserDoc } from "@/lib/types";
+import type { ActionResult, Author, Role, UserDoc } from "@/lib/types";
 
 export const fail = (error: string): ActionResult => ({ ok: false, error });
+
+export const authorOf = (user: UserDoc): Author => ({
+  userId: user._id, name: user.name, role: user.role, apartmentNumber: user.apartmentNumber,
+});
 
 /** Server Actions are public endpoints, so every one that needs a user goes through here. */
 export async function withUser(role: Role | "any", run: (user: UserDoc) => Promise<ActionResult>): Promise<ActionResult> {

@@ -1,6 +1,7 @@
-import { CircleAlert, CircleCheck, CircleDot, Clock, LoaderCircle } from "lucide-react";
+import { CalendarCheck, CircleAlert, CircleCheck, CircleDot, CircleX, Clock, LoaderCircle } from "lucide-react";
+import type { AuthorView } from "@/lib/data";
 import type { Dict } from "@/lib/i18n";
-import type { IssueStatus, PaymentStatus, Priority } from "@/lib/types";
+import type { IssueStatus, PaymentStatus, Priority, SuggestionStatus } from "@/lib/types";
 
 const PAYMENT = {
   paid: ["bg-paid-bg text-paid", CircleCheck],
@@ -22,6 +23,25 @@ const ISSUE = {
 export function IssueChip({ status, t }: { status: IssueStatus; t: Dict }) {
   const [style, Icon] = ISSUE[status];
   return <span className={`chip ${style}`}><Icon size={14} aria-hidden />{t.issueStatus[status]}</span>;
+}
+
+const SUGGESTION = {
+  new: ["bg-[#e4eefb] text-[#1f5497]", CircleDot],
+  planned: ["bg-pending-bg text-pending", CalendarCheck],
+  done: ["bg-paid-bg text-paid", CircleCheck],
+  declined: ["bg-canvas text-muted", CircleX],
+} as const;
+
+export function SuggestionChip({ status, t }: { status: SuggestionStatus; t: Dict }) {
+  const [style, Icon] = SUGGESTION[status];
+  return <span className={`chip ${style}`}><Icon size={14} aria-hidden />{t.suggestionStatus[status]}</span>;
+}
+
+/** Residents see "Apartment 14"; the chairperson also sees the name (see lib/data.ts). */
+export function authorLabel(a: AuthorView, t: Dict) {
+  if (a.isMe) return t.common.you;
+  const base = a.role === "chairperson" ? t.roles.chairperson : t.common.apartment(a.apartmentNumber);
+  return a.name ? `${a.name}, ${base}` : base;
 }
 
 export function PriorityLabel({ priority, t }: { priority: Priority; t: Dict }) {

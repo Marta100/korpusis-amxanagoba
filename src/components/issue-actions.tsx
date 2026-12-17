@@ -6,13 +6,15 @@ import { ISSUE_STATUSES, type IssueStatus } from "@/lib/types";
 import { useI18n, useSubmit } from "./providers";
 import { FormError } from "./ui";
 
-export function VoteButton({ id, votes, hasVoted }: { id: string; votes: number; hasVoted: boolean }) {
+export function VoteButton({ id, votes, hasVoted, action = setVote, label }: {
+  id: string; votes: number; hasVoted: boolean; action?: typeof setVote; label?: string;
+}) {
   const { t } = useI18n();
-  const { submit, pending, error } = useSubmit(setVote);
+  const { submit, pending, error } = useSubmit(action);
   return (
     <>
       <button type="button" aria-pressed={hasVoted} disabled={pending} onClick={() => submit(id, !hasVoted)} className={hasVoted ? "btn border border-brand-700 bg-brand-50 text-brand-800" : "btn-secondary"}>
-        <ThumbsUp size={17} fill={hasVoted ? "currentColor" : "none"} aria-hidden />{t.issues.affects}<span className="tabular-nums">{votes}</span>
+        <ThumbsUp size={17} fill={hasVoted ? "currentColor" : "none"} aria-hidden />{label ?? t.issues.affects}<span className="tabular-nums">{votes}</span>
       </button>
       <FormError message={error} />
     </>

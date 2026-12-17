@@ -3,21 +3,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CommentForm, StatusPicker, VoteButton } from "@/components/issue-actions";
-import { IssueChip, PriorityLabel } from "@/components/ui";
+import { authorLabel, IssueChip, PriorityLabel } from "@/components/ui";
 import { requireUser } from "@/lib/auth/session";
-import { getIssue, type AuthorView } from "@/lib/data";
-import { formatDate, type Dict } from "@/lib/i18n";
+import { getIssue } from "@/lib/data";
+import { formatDate } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getI18n()).t.issues.title };
-}
-
-/** Residents see "Apartment 14"; the chairperson also sees the name (see lib/data.ts). */
-function authorLabel(a: AuthorView, t: Dict) {
-  if (a.isMe) return t.common.you;
-  const base = a.role === "chairperson" ? t.roles.chairperson : t.common.apartment(a.apartmentNumber);
-  return a.name ? `${a.name}, ${base}` : base;
 }
 
 export default async function IssuePage({ params }: { params: Promise<{ id: string }> }) {

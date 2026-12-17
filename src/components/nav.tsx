@@ -1,5 +1,5 @@
 "use client";
-import { Building2, LayoutDashboard, LogOut, Menu, ReceiptText, Wrench, X } from "lucide-react";
+import { Building2, LayoutDashboard, Lightbulb, LogOut, Menu, ReceiptText, Wrench, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -12,6 +12,7 @@ const ITEMS = [
   ["expenses", "/expenses", ReceiptText],
   ["apartments", "/apartments", Building2],
   ["issues", "/issues", Wrench],
+  ["suggestions", "/suggestions", Lightbulb],
 ] as const;
 
 export function Logo() {

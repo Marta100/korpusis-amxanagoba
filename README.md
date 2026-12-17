@@ -1,7 +1,7 @@
 # კორპუსი · Korpusi
 
 A responsive website for an apartment building, for desktop and mobile browsers: shared fund, expenses with receipts, payment status per
-apartment, and maintenance issues with photos. Georgian and English. Next.js (App Router) + MongoDB.
+apartment, maintenance issues with photos, and ranked suggestions for improvements. Georgian and English. Next.js (App Router) + MongoDB.
 
 ## Run locally
 
@@ -18,7 +18,7 @@ An empty database is seeded automatically on first use.
 
 | Command | What it does |
 |---|---|
-| `npm test` | Tests the billing, date and seed rules |
+| `npm test` | Tests the billing, date, seed and suggestion ranking rules |
 | `npm run build` | Production build |
 | `npm run seed` | Seeds the `MONGODB_URI` database if it is empty |
 | `npm run seed -- --reset` | **Deletes all app data** in that database, then seeds it again |

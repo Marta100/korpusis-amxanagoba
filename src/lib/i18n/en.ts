@@ -3,7 +3,7 @@ import type { Dict } from "./ka";
 export const en: Dict = {
   brand: "Korpusi",
   tagline: "Your building's expenses, payments and issues in one transparent place.",
-  nav: { dashboard: "Overview", expenses: "Expenses", apartments: "Apartments", issues: "Issues", logout: "Sign out", menu: "Menu", language: "Language" },
+  nav: { dashboard: "Overview", expenses: "Expenses", apartments: "Apartments", issues: "Issues", suggestions: "Suggestions", logout: "Sign out", menu: "Menu", language: "Language" },
   roles: { resident: "Resident", chairperson: "Chairperson" },
   common: {
     apartment: (n) => `Apartment ${n}`, floor: (n) => (n === 0 ? "Basement" : `Floor ${n}`), all: "All",
@@ -66,6 +66,12 @@ export const en: Dict = {
   },
   issueCategory: { elevator: "Elevator", lighting: "Lighting", plumbing: "Plumbing", cleaning: "Cleaning", security: "Security", other: "Other" },
   issueStatus: { new: "New", in_progress: "In progress", resolved: "Resolved" },
+  suggestions: {
+    title: "Suggestions & Priorities", sub: "Suggest an improvement and support the ideas that matter most to you", add: "Suggest an idea", namePh: "e.g. Benches in the courtyard",
+    created: "Suggestion added", saved: "Suggestion updated", support: "Support", empty: "No suggestions yet. Add the first one.", noPriority: "Not set", by: "Suggested by",
+  },
+  suggestionCategory: { courtyard: "Courtyard", safety: "Safety", elevator: "Elevator", lighting: "Lighting", other: "Other" },
+  suggestionStatus: { new: "New", planned: "Planned", done: "Done", declined: "Declined" },
   priority: { low: "Low", medium: "Medium", high: "High" },
   notFound: { title: "Page not found", text: "Check the address or go back to the home page.", home: "Go to home page" },
   errors: {

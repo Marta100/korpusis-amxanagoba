@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { getBilling } from "../src/lib/billing";
 import { addMonths, monthRange, toTbilisiDate } from "../src/lib/dates";
 import { buildSeed } from "../src/lib/seed";
+import { compareSuggestions } from "../src/lib/suggestions";
 
 const rules = { billingStart: "2026-11", dueDay: 15, monthlyFee: 3000 };
 
@@ -32,4 +33,13 @@ test("demo data seeded on the 1st of a month has no future or duplicate records"
   const { payments, expenses } = buildSeed(new Date("2027-02-01T08:00:00Z"));
   assert.ok([...payments.map((p) => p.paidOn), ...expenses.map((e) => e.date)].every((d) => d <= "2027-02-01"));
   assert.equal(new Set(payments.map((p) => p.apartmentId + p.period)).size, payments.length);
+});
+
+test("suggestions rank open ideas first, then by support, then newest", () => {
+  const s = (id: string, status: "new" | "planned" | "done" | "declined", votes: number, createdAt: string) => ({ id, status, votes, createdAt });
+  const ranked = [
+    s("done", "done", 9, "2026-12-01"), s("older", "new", 2, "2026-12-01"), s("newer", "new", 2, "2026-12-02"),
+    s("declined", "declined", 1, "2026-12-03"), s("top", "planned", 5, "2026-11-01"),
+  ].sort(compareSuggestions);
+  assert.deepEqual(ranked.map((x) => x.id), ["top", "newer", "older", "done", "declined"]);
 });

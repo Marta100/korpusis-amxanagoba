@@ -457,5 +457,93 @@
       ],
       "comments": []
     }
+  ],
+  "suggestions": [
+    {
+      "id": "suggestion-benches",
+      "title": {
+        "ka": "სკამები და ხეები ეზოში",
+        "en": "Benches and trees in the courtyard"
+      },
+      "description": {
+        "ka": "ეზოში დასაჯდომი ადგილი არ არის. ორი სკამი და რამდენიმე ხე ბავშვებსაც გამოადგება და ხანდაზმულებსაც.",
+        "en": "There is nowhere to sit in the courtyard. Two benches and a few trees would help both children and older residents."
+      },
+      "category": "courtyard",
+      "priority": "high",
+      "status": "planned",
+      "author": "user-apt-6",
+      "votes": [
+        "user-apt-6",
+        "user-apt-2",
+        "user-apt-8",
+        "user-apt-18",
+        "user-resident"
+      ],
+      "daysAgo": 20
+    },
+    {
+      "id": "suggestion-entrance-camera",
+      "title": {
+        "ka": "კამერა უკანა შესასვლელთან",
+        "en": "Camera at the back entrance"
+      },
+      "description": {
+        "ka": "უკანა კარი ხშირად ღია რჩება. კამერა შესასვლელს უფრო უსაფრთხოს გახდის.",
+        "en": "The back door is often left open. A camera would make the entrance safer."
+      },
+      "category": "safety",
+      "priority": "medium",
+      "status": "new",
+      "author": "user-apt-18",
+      "votes": [
+        "user-apt-18",
+        "user-apt-21",
+        "user-apt-2",
+        "user-chairperson"
+      ],
+      "daysAgo": 9
+    },
+    {
+      "id": "suggestion-motion-lights",
+      "title": {
+        "ka": "სენსორიანი განათება კიბეზე",
+        "en": "Motion-sensor lights in the stairwell"
+      },
+      "description": {
+        "ka": "კიბის უჯრედში შუქი მთელი ღამე ანთია. სენსორები დენის ხარჯს შეამცირებს.",
+        "en": "The stairwell lights stay on all night. Sensors would lower the electricity bill."
+      },
+      "category": "lighting",
+      "priority": null,
+      "status": "new",
+      "author": "user-apt-8",
+      "votes": [
+        "user-apt-8",
+        "user-apt-6"
+      ],
+      "daysAgo": 4
+    },
+    {
+      "id": "suggestion-elevator-mirror",
+      "title": {
+        "ka": "სარკე ლიფტში",
+        "en": "Mirror in the elevator"
+      },
+      "description": {
+        "ka": "სარკე ეტლით მოსარგებლეებს ლიფტიდან უკან გასვლას გაუადვილებს.",
+        "en": "A mirror would help wheelchair users reverse out of the elevator."
+      },
+      "category": "elevator",
+      "priority": "low",
+      "status": "done",
+      "author": "user-apt-2",
+      "votes": [
+        "user-apt-2",
+        "user-apt-21",
+        "user-apt-8"
+      ],
+      "daysAgo": 45
+    }
   ]
 }

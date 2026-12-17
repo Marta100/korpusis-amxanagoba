@@ -17,6 +17,12 @@ export type IssueStatus = (typeof ISSUE_STATUSES)[number];
 export const PRIORITIES = ["low", "medium", "high"] as const;
 export type Priority = (typeof PRIORITIES)[number];
 
+export const SUGGESTION_CATEGORIES = ["courtyard", "safety", "elevator", "lighting", "other"] as const;
+export type SuggestionCategory = (typeof SUGGESTION_CATEGORIES)[number];
+
+export const SUGGESTION_STATUSES = ["new", "planned", "done", "declined"] as const;
+export type SuggestionStatus = (typeof SUGGESTION_STATUSES)[number];
+
 export type PaymentMethod = "online" | "cash" | "transfer";
 export type PaymentStatus = "paid" | "pending" | "overdue";
 
@@ -109,6 +115,20 @@ export interface IssueDoc {
   comments: { id: string; author: Author; text: LocalizedText; at: Date }[];
   createdAt: Date;
   updatedAt: Date;
+}
+
+export interface SuggestionDoc {
+  _id: string;
+  buildingId: string;
+  title: LocalizedText;
+  description: LocalizedText;
+  category: SuggestionCategory;
+  /** Set by the chairperson; null until then. */
+  priority: Priority | null;
+  status: SuggestionStatus;
+  author: Author;
+  votes: string[];
+  createdAt: Date;
 }
 
 export interface FileDoc {

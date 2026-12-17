@@ -4,12 +4,8 @@ import { z } from "zod";
 import { getBuilding } from "@/lib/data";
 import { collections } from "@/lib/db";
 import { saveImage } from "@/lib/files";
-import { ISSUE_CATEGORIES, ISSUE_STATUSES, PRIORITIES, type ActionResult, type IssueStatus, type UserDoc } from "@/lib/types";
-import { fail, withUser } from "./guard";
-
-const authorOf = (user: UserDoc) => ({
-  userId: user._id, name: user.name, role: user.role, apartmentNumber: user.apartmentNumber,
-});
+import { ISSUE_CATEGORIES, ISSUE_STATUSES, PRIORITIES, type ActionResult, type IssueStatus } from "@/lib/types";
+import { authorOf, fail, withUser } from "./guard";
 
 const issueSchema = z.object({
   title: z.string().trim().min(3).max(120),

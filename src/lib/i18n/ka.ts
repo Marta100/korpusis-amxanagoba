@@ -1,7 +1,7 @@
 export const ka = {
   brand: "კორპუსი",
   tagline: "თქვენი კორპუსის ხარჯები, გადასახადები და პრობლემები ერთ გამჭვირვალე სივრცეში.",
-  nav: { dashboard: "მიმოხილვა", expenses: "ხარჯები", apartments: "ბინები", issues: "პრობლემები", logout: "გასვლა", menu: "მენიუ", language: "ენა" },
+  nav: { dashboard: "მიმოხილვა", expenses: "ხარჯები", apartments: "ბინები", issues: "პრობლემები", suggestions: "იდეები", logout: "გასვლა", menu: "მენიუ", language: "ენა" },
   roles: { resident: "მობინადრე", chairperson: "თავმჯდომარე" },
   common: {
     apartment: (n: number) => `ბინა ${n}`, floor: (n: number) => (n === 0 ? "სარდაფი" : `სართული ${n}`), all: "ყველა",
@@ -64,6 +64,12 @@ export const ka = {
   },
   issueCategory: { elevator: "ლიფტი", lighting: "განათება", plumbing: "სანტექნიკა", cleaning: "დალაგება", security: "უსაფრთხოება", other: "სხვა" },
   issueStatus: { new: "ახალი", in_progress: "მუშავდება", resolved: "მოგვარებული" },
+  suggestions: {
+    title: "იდეები და პრიორიტეტები", sub: "შემოგვთავაზეთ გაუმჯობესება და მხარი დაუჭირეთ თქვენთვის მნიშვნელოვან იდეებს", add: "იდეის დამატება", namePh: "მაგ.: სკამები ეზოში",
+    created: "იდეა დაემატა", saved: "იდეა განახლდა", support: "მხარს ვუჭერ", empty: "იდეები ჯერ არ არის. დაამატეთ პირველი.", noPriority: "არ არის მითითებული", by: "ავტორი",
+  },
+  suggestionCategory: { courtyard: "ეზო", safety: "უსაფრთხოება", elevator: "ლიფტი", lighting: "განათება", other: "სხვა" },
+  suggestionStatus: { new: "ახალი", planned: "დაგეგმილი", done: "შესრულებული", declined: "უარყოფილი" },
   priority: { low: "დაბალი", medium: "საშუალო", high: "მაღალი" },
   notFound: { title: "გვერდი ვერ მოიძებნა", text: "შეამოწმეთ მისამართი ან დაბრუნდით მთავარ გვერდზე.", home: "მთავარ გვერდზე" },
   errors: {

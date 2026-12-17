@@ -3,10 +3,10 @@ import seed from "../../data.json";
 import { addMonths, toTbilisiDate } from "./dates";
 import type {
   ApartmentDoc, BuildingDoc, ExpenseCategory, ExpenseDoc, IssueCategory, IssueDoc, IssueStatus, PaymentDoc,
-  PaymentMethod, Priority, Role, UserDoc,
+  PaymentMethod, Priority, Role, SuggestionCategory, SuggestionDoc, SuggestionStatus, UserDoc,
 } from "./types";
 
-export const APP_COLLECTIONS = ["buildings", "apartments", "users", "payments", "expenses", "issues", "files", "meta"];
+export const APP_COLLECTIONS = ["buildings", "apartments", "users", "payments", "expenses", "issues", "suggestions", "files", "meta"];
 
 const DAY_MS = 86_400_000;
 const tetri = (gel: number) => Math.round(gel * 100);
@@ -73,7 +73,13 @@ export function buildSeed(now = new Date()) {
     };
   });
 
-  return { building, apartments, users, payments, expenses, issues };
+  const suggestions: SuggestionDoc[] = seed.suggestions.map((s) => ({
+    _id: s.id, buildingId, title: s.title, description: s.description, category: s.category as SuggestionCategory,
+    priority: s.priority as Priority | null, status: s.status as SuggestionStatus, author: author(s.author),
+    votes: s.votes, createdAt: ago(s.daysAgo),
+  }));
+
+  return { building, apartments, users, payments, expenses, issues, suggestions };
 }
 
 /**
@@ -97,6 +103,7 @@ export async function seedIfEmpty(db: Db): Promise<boolean> {
   await insert("payments", data.payments);
   await insert("expenses", data.expenses);
   await insert("issues", data.issues);
+  await insert("suggestions", data.suggestions);
   await meta.updateOne({ _id: "seeded" }, { $setOnInsert: { at: new Date() } }, { upsert: true });
   return true;
 }

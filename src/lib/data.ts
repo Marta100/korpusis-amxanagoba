@@ -3,9 +3,10 @@ import { getBilling } from "./billing";
 import { addMonths, monthRange, today } from "./dates";
 import { collections } from "./db";
 import { pick } from "./i18n";
+import { compareSuggestions } from "./suggestions";
 import type {
   Author, BuildingDoc, ExpenseCategory, IssueCategory, IssueDoc, IssueStatus, Locale, PaymentDoc, PaymentMethod,
-  PaymentStatus, Priority, Role, UserDoc,
+  PaymentStatus, Priority, Role, SuggestionCategory, SuggestionStatus, UserDoc,
 } from "./types";
 
 // Views returned here are the only data that reaches the browser.
@@ -33,6 +34,10 @@ export interface IssueView {
 export interface IssueDetail extends IssueView {
   history: { status: IssueStatus; at: string; by: AuthorView }[];
   comments: { id: string; text: string; at: string; author: AuthorView }[];
+}
+export interface SuggestionView {
+  id: string; title: string; description: string; category: SuggestionCategory; priority: Priority | null;
+  status: SuggestionStatus; author: AuthorView; votes: number; hasVoted: boolean; createdAt: string;
 }
 
 export async function getBuilding(user: UserDoc): Promise<BuildingDoc> {
@@ -147,4 +152,13 @@ export async function getIssue(user: UserDoc, id: string, locale: Locale): Promi
       id: c.id, text: pick(c.text, locale), at: c.at.toISOString(), author: toAuthorView(c.author, user, locale),
     })),
   };
+}
+
+export async function getSuggestions(user: UserDoc, locale: Locale): Promise<SuggestionView[]> {
+  const docs = await (await collections()).suggestions.find({ buildingId: user.buildingId }).toArray();
+  return docs.map((s) => ({
+    id: s._id, title: pick(s.title, locale), description: pick(s.description, locale), category: s.category,
+    priority: s.priority, status: s.status, author: toAuthorView(s.author, user, locale),
+    votes: s.votes.length, hasVoted: s.votes.includes(user._id), createdAt: s.createdAt.toISOString(),
+  })).sort(compareSuggestions);
 }
