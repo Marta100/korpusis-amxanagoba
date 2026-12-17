@@ -55,11 +55,13 @@ export async function setIssueStatus(id: string, status: IssueStatus, note = "")
 }
 
 /** Takes back the chairperson's own latest change, so a slip does not stay in the public history. */
-export async function undoIssueStatus(id: string): Promise<ActionResult> {
+export async function undoIssueStatus(id: string, status: IssueStatus): Promise<ActionResult> {
   return withUser("chairperson", async (user) => {
     const { issues } = await collections();
     const issue = await issues.findOne({ _id: String(id), buildingId: user.buildingId });
     if (!issue) return fail("notFound");
+    // Already gone. Common in the demo without a database, where each server instance has its own data.
+    if (issue.status !== status) return { ok: true };
     const now = new Date();
     const history = undoLastStatus(issue.history, user._id, now);
     if (!history) return fail("undoExpired");

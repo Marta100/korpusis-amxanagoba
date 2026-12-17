@@ -26,11 +26,20 @@ export function VoteButton({ id, votes, hasVoted, action = setVote, label }: {
 export function useIssueStatus(id: string, title: string) {
   const { t, toast } = useI18n();
   const [resolving, setResolving] = useState(false);
-  const { submit, pending, error } = useSubmit(setIssueStatus, () => { setResolving(false); toast(t.issues.statusSaved, () => undoIssueStatus(id)); });
+  const latest = useRef<IssueStatus>("new");
+  const { submit, pending, error } = useSubmit(setIssueStatus, () => {
+    const status = latest.current;
+    setResolving(false);
+    toast(t.issues.statusSaved, () => undoIssueStatus(id, status));
+  });
+  const save = (status: IssueStatus, note?: string) => {
+    latest.current = status;
+    submit(id, status, note);
+  };
   return {
     pending, error: resolving ? null : error,
-    change: (status: IssueStatus) => (status === "resolved" ? setResolving(true) : submit(id, status)),
-    dialog: resolving && <StatusNoteDialog title={t.issues.resolve} item={title} pending={pending} error={error} onSave={(note) => submit(id, "resolved", note)} onClose={() => setResolving(false)} />,
+    change: (status: IssueStatus) => (status === "resolved" ? setResolving(true) : save(status)),
+    dialog: resolving && <StatusNoteDialog title={t.issues.resolve} item={title} pending={pending} error={error} onSave={(note) => save("resolved", note)} onClose={() => setResolving(false)} />,
   };
 }
 
