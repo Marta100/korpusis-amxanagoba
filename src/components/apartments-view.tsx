@@ -2,11 +2,11 @@
 import { CircleAlert, CircleCheck, Clock, House } from "lucide-react";
 import { useState } from "react";
 import { deletePayment, recordPayment } from "@/actions/finance";
-import type { ApartmentView } from "@/lib/data";
+import type { ApartmentView, PaymentView } from "@/lib/data";
 import { formatDate, formatMoney, formatPeriod } from "@/lib/i18n";
 import type { PaymentStatus } from "@/lib/types";
-import { Modal } from "./modal";
-import { MyApartment } from "./my-apartment";
+import { DeleteDialog, Modal } from "./modal";
+import { MonthPicker, MyApartment, type BankAccount } from "./my-apartment";
 import { useI18n, useSubmit } from "./providers";
 import { FormError, PageHeader, PaymentChip } from "./ui";
 
@@ -17,8 +17,8 @@ const WINDOW = {
   overdue: ["border-[#f2b5b0] bg-overdue-bg text-overdue", CircleAlert],
 } as const;
 
-export function ApartmentsView({ apartments, isChair, fee, dueDay, inviteCode, canPay }: {
-  apartments: ApartmentView[]; isChair: boolean; fee: number; dueDay: number; inviteCode?: string; canPay: boolean;
+export function ApartmentsView({ apartments, isChair, fee, dueDay, inviteCode, canPay, bankAccount }: {
+  apartments: ApartmentView[]; isChair: boolean; fee: number; dueDay: number; inviteCode?: string; canPay: boolean; bankAccount?: BankAccount;
 }) {
   const { t } = useI18n();
   const [filter, setFilter] = useState<PaymentStatus | null>(null);
@@ -81,7 +81,7 @@ export function ApartmentsView({ apartments, isChair, fee, dueDay, inviteCode, c
               </li>
             ))}</ul>
           </section>
-        ) : mine && <MyApartment apartment={mine} fee={fee} dueDay={dueDay} canPay={canPay} showHistory />}
+        ) : mine && <MyApartment apartment={mine} fee={fee} dueDay={dueDay} canPay={canPay} bankAccount={bankAccount} showHistory />}
       </div>
 
       {selected?.details && <ApartmentDialog key={selected.id} apartment={selected} fee={fee} onClose={() => setSelectedId(null)} />}
@@ -90,11 +90,9 @@ export function ApartmentsView({ apartments, isChair, fee, dueDay, inviteCode, c
 }
 
 function ApartmentDialog({ apartment, fee, onClose }: { apartment: ApartmentView; fee: number; onClose: () => void }) {
-  const { t, toast } = useI18n();
+  const { t } = useI18n();
   const d = apartment.details!;
-  const [confirming, setConfirming] = useState<string | null>(null);
-  const record = useSubmit(recordPayment, () => toast(t.apartments.recorded));
-  const undo = useSubmit(deletePayment, () => { setConfirming(null); toast(t.apartments.undone); });
+  const [deleting, setDeleting] = useState<PaymentView | null>(null);
   return (
     <Modal title={`${t.common.apartment(apartment.number)}, ${t.common.floor(apartment.floor)}`} onClose={onClose}>
       <dl className="grid grid-cols-2 gap-4 text-sm">
@@ -106,44 +104,44 @@ function ApartmentDialog({ apartment, fee, onClose }: { apartment: ApartmentView
 
       <section className="mt-5 border-t border-line pt-5">
         <h3 className="mb-3 font-semibold">{t.apartments.recordTitle}</h3>
-        {d.unpaid.length === 0 ? <p className="text-sm text-muted">{t.apartments.nothingDue}</p> : (
-          <form key={d.unpaid.join()} onSubmit={(e) => { e.preventDefault(); record.submit(new FormData(e.currentTarget)); }} className="grid gap-4">
-            <input type="hidden" name="apartmentId" value={apartment.id} />
-            <fieldset>
-              <legend className="mb-1 text-sm font-medium">{t.apartments.months}</legend>
-              {d.unpaid.map((p) => (
-                <label key={p} className="flex min-h-10 items-center gap-2.5 text-sm">
-                  <input type="checkbox" name="period" value={p} defaultChecked className="size-4 accent-brand-700" />
-                  {formatPeriod(p, t)} <span className="ml-auto tabular-nums text-muted">{formatMoney(fee)}</span>
-                </label>
-              ))}
-            </fieldset>
-            <fieldset className="flex flex-wrap gap-x-5">
-              <legend className="mb-1 text-sm font-medium">{t.apartments.method}</legend>
-              {(["transfer", "cash"] as const).map((m) => <label key={m} className="flex min-h-10 items-center gap-2 text-sm"><input type="radio" name="method" value={m} defaultChecked={m === "transfer"} className="size-4 accent-brand-700" />{t.method[m]}</label>)}
-            </fieldset>
-            <FormError message={record.error} />
-            <button className="btn-primary" disabled={record.pending}>{record.pending ? t.common.saving : t.apartments.record}</button>
-          </form>
-        )}
+        {d.unpaid.length === 0 ? <p className="text-sm text-muted">{t.apartments.nothingDue}</p> : <RecordForm key={d.unpaid.join()} apartmentId={apartment.id} unpaid={d.unpaid} fee={fee} />}
       </section>
 
       <section className="mt-5 border-t border-line pt-5">
         <h3 className="mb-1 font-semibold">{t.my.history}</h3>
-        <FormError message={undo.error} />
         {d.payments.length === 0 && <p className="text-sm text-muted">{t.my.noHistory}</p>}
         <ul className="divide-y divide-line text-sm">{d.payments.map((p) => (
           <li key={p.id} className="flex items-center gap-3 py-2">
             <span className="min-w-0 flex-1">{formatPeriod(p.period, t)}<span className="block text-xs text-muted">{t.method[p.method]}, {formatDate(p.paidOn, t)}</span></span>
             <span className="font-semibold tabular-nums">{formatMoney(p.amount)}</span>
-            <button type="button" disabled={undo.pending} onClick={() => (confirming === p.id ? undo.submit(p.id) : setConfirming(p.id))}
-              className={`min-h-9 rounded-md px-2 text-xs font-semibold ${confirming === p.id ? "bg-overdue text-white" : "text-muted hover:bg-overdue-bg hover:text-overdue"}`}>
-              {confirming === p.id ? t.apartments.undoConfirm : t.apartments.undo}
-            </button>
+            <button type="button" aria-label={`${t.common.delete}: ${formatPeriod(p.period, t)}`} onClick={() => setDeleting(p)}
+              className="min-h-11 rounded-md px-2 text-xs font-semibold text-muted hover:bg-overdue-bg hover:text-overdue">{t.common.delete}</button>
           </li>
         ))}</ul>
       </section>
+      {deleting && (
+        <DeleteDialog id={deleting.id} title={t.apartments.deleteTitle} done={t.apartments.undone} action={deletePayment} onClose={() => setDeleting(null)}
+          text={t.apartments.deleteText(t.common.apartment(apartment.number), formatPeriod(deleting.period, t), formatMoney(deleting.amount))} />
+      )}
     </Modal>
+  );
+}
+
+function RecordForm({ apartmentId, unpaid, fee }: { apartmentId: string; unpaid: string[]; fee: number }) {
+  const { t, toast } = useI18n();
+  const [selected, setSelected] = useState(unpaid.slice(0, 1));
+  const { submit, pending, error } = useSubmit(recordPayment, () => toast(t.apartments.recorded));
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); submit(new FormData(e.currentTarget)); }} className="grid gap-4">
+      <input type="hidden" name="apartmentId" value={apartmentId} />
+      <MonthPicker unpaid={unpaid} fee={fee} selected={selected} onChange={setSelected} />
+      <fieldset className="flex flex-wrap gap-x-5">
+        <legend className="mb-1 text-sm font-medium">{t.apartments.method}</legend>
+        {(["transfer", "cash"] as const).map((m) => <label key={m} className="flex min-h-10 items-center gap-2 text-sm"><input type="radio" name="method" value={m} defaultChecked={m === "transfer"} className="size-4 accent-brand-700" />{t.method[m]}</label>)}
+      </fieldset>
+      <FormError message={error} />
+      <button className="btn-primary" disabled={pending || !selected.length}>{pending ? t.common.saving : t.apartments.record(formatMoney(selected.length * fee))}</button>
+    </form>
   );
 }
 

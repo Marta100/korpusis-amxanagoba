@@ -30,36 +30,18 @@ export default async function DashboardPage() {
     <>
       <PageHeader title={t.dashboard.hello(pick(user.name, locale).split(" ")[0])} sub={pick(building.name, locale)} />
 
-      <section className="card grid overflow-hidden lg:grid-cols-[1.15fr_2fr]">
-        <div className="bg-brand-700 p-5 text-white sm:p-6">
-          <h2 className="text-sm font-medium text-brand-100">{t.dashboard.balance}</h2>
-          <p className="mt-2 text-4xl font-bold tracking-tight">{formatMoney(finance.balance)}</p>
-          <dl className="mt-5 grid gap-1.5 text-sm text-brand-50">
-            <Row label={t.dashboard.opening} value={formatMoney(finance.openingBalance)} />
-            <Row label={t.dashboard.collected} value={`+${formatMoney(finance.collected)}`} />
-            <Row label={t.dashboard.spent} value={`−${formatMoney(finance.spent)}`} />
-          </dl>
-        </div>
-        <div className="grid divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          <Stat label={t.dashboard.monthIncome} value={formatMoney(finance.current.income)} />
-          <Stat label={t.dashboard.monthExpense} value={formatMoney(finance.current.expense)} />
-          <Stat label={t.dashboard.paidApartments} value={t.dashboard.ofTotal(paid, apartments.length)}>
-            <div className="mt-3 h-2 overflow-hidden rounded-full bg-brand-100" aria-hidden>
-              <div className="h-full rounded-full bg-brand-500" style={{ width: `${(paid / Math.max(1, apartments.length)) * 100}%` }} />
-            </div>
-          </Stat>
-        </div>
-      </section>
-
-      <div className="mt-5 grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-        <FundChart months={finance.months} />
-        <div className="grid gap-5">
+      {/* On phones this comes first; on wide screens it sits beside the chart. */}
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <div className="grid min-w-0 gap-5 lg:col-start-2 lg:row-start-2">
           {mine && !(isChair && mine.status === "paid") && (
-            <MyApartment apartment={mine} fee={building.monthlyFee} dueDay={building.dueDay} canPay={isDemoMode()} />
+            <MyApartment
+              apartment={mine} fee={building.monthlyFee} dueDay={building.dueDay} canPay={isDemoMode()}
+              bankAccount={building.bankAccount && { ...building.bankAccount, recipient: pick(building.bankAccount.recipient, locale) }}
+            />
           )}
           {isChair && (
-            <Panel title={t.dashboard.overdueList} href="/apartments" t={t}>
-              {overdue.length === 0 ? <Empty text={t.dashboard.noOverdue} /> : overdue.map((a) => (
+            <Panel title={`${t.dashboard.overdueList} (${overdue.length})`} href="/apartments" t={t}>
+              {overdue.length === 0 ? <Empty text={t.dashboard.noOverdue} /> : overdue.slice(0, 5).map((a) => (
                 <li key={a.id} className="flex items-center justify-between gap-3 py-2.5 text-sm">
                   <span className="min-w-0"><span className="font-semibold">{t.common.apartment(a.number)}</span><span className="block truncate text-xs text-muted">{a.details?.owner}</span></span>
                   <span className="font-semibold tabular-nums text-overdue">{formatMoney(a.details?.debt ?? 0)}</span>
@@ -68,6 +50,29 @@ export default async function DashboardPage() {
             </Panel>
           )}
         </div>
+
+        <section className="card grid overflow-hidden lg:col-span-2 lg:row-start-1 lg:grid-cols-[1.15fr_2fr]">
+          <div className="bg-brand-700 p-5 text-white sm:p-6">
+            <h2 className="text-sm font-medium text-brand-100">{t.dashboard.balance}</h2>
+            <p className="mt-2 text-4xl font-bold tracking-tight">{formatMoney(finance.balance)}</p>
+            <dl className="mt-5 grid gap-1.5 text-sm text-brand-50">
+              <Row label={t.dashboard.opening} value={formatMoney(finance.openingBalance)} />
+              <Row label={t.dashboard.collected} value={`+${formatMoney(finance.collected)}`} />
+              <Row label={t.dashboard.spent} value={`−${formatMoney(finance.spent)}`} />
+            </dl>
+          </div>
+          <div className="grid divide-y divide-line sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <Stat label={t.dashboard.monthIncome} value={formatMoney(finance.current.income)} />
+            <Stat label={t.dashboard.monthExpense} value={formatMoney(finance.current.expense)} />
+            <Stat label={t.dashboard.paidApartments} value={t.dashboard.ofTotal(paid, apartments.length)}>
+              <div className="mt-3 h-2 overflow-hidden rounded-full bg-brand-100" aria-hidden>
+                <div className="h-full rounded-full bg-brand-500" style={{ width: `${(paid / Math.max(1, apartments.length)) * 100}%` }} />
+              </div>
+            </Stat>
+          </div>
+        </section>
+
+        <div className="min-w-0 lg:col-start-1 lg:row-start-2"><FundChart months={finance.months} /></div>
       </div>
 
       <div className="mt-5 grid items-start gap-5 lg:grid-cols-2">

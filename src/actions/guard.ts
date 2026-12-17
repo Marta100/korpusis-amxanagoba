@@ -1,9 +1,12 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
+import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth/session";
 import type { ActionResult, Author, Role, UserDoc } from "@/lib/types";
 
 export const fail = (error: string): ActionResult => ({ ok: false, error });
+
+export const statusNoteSchema = z.string().trim().max(500);
 
 export const authorOf = (user: UserDoc): Author => ({
   userId: user._id, name: user.name, role: user.role, apartmentNumber: user.apartmentNumber,

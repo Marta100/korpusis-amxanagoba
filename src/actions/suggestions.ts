@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { collections } from "@/lib/db";
 import { PRIORITIES, SUGGESTION_CATEGORIES, SUGGESTION_STATUSES, type ActionResult, type Priority, type SuggestionStatus } from "@/lib/types";
-import { authorOf, fail, withUser } from "./guard";
+import { authorOf, fail, statusNoteSchema, withUser } from "./guard";
 
 const suggestionSchema = z.object({
   title: z.string().trim().min(3).max(120),
@@ -24,11 +24,11 @@ export async function createSuggestion(form: FormData): Promise<ActionResult> {
 }
 
 const changeSchema = z.union([
-  z.object({ status: z.enum(SUGGESTION_STATUSES) }),
+  z.object({ status: z.enum(SUGGESTION_STATUSES), statusNote: statusNoteSchema.default("") }),
   z.object({ priority: z.enum(PRIORITIES).nullable() }),
 ]);
 
-export async function updateSuggestion(id: string, change: { status: SuggestionStatus } | { priority: Priority | null }): Promise<ActionResult> {
+export async function updateSuggestion(id: string, change: { status: SuggestionStatus; statusNote?: string } | { priority: Priority | null }): Promise<ActionResult> {
   return withUser("chairperson", async (user) => {
     const input = changeSchema.safeParse(change);
     if (!input.success) return fail("invalid");

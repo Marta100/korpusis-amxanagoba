@@ -1,11 +1,11 @@
 "use client";
 import { Plus } from "lucide-react";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { createSuggestion, setSuggestionVote, updateSuggestion } from "@/actions/suggestions";
 import type { SuggestionView } from "@/lib/data";
 import { formatDate } from "@/lib/i18n";
 import { PRIORITIES, SUGGESTION_CATEGORIES, SUGGESTION_STATUSES, type Priority, type SuggestionStatus } from "@/lib/types";
-import { VoteButton } from "./issue-actions";
+import { StatusNoteDialog, VoteButton } from "./issue-actions";
 import { Modal } from "./modal";
 import { useI18n, useSubmit } from "./providers";
 import { authorLabel, Field, FormError, PageHeader, PriorityLabel, SuggestionChip } from "./ui";
@@ -29,7 +29,18 @@ export function SuggestionsList({ suggestions, isChair }: { suggestions: Suggest
 
 function SuggestionCard({ suggestion: s, isChair }: { suggestion: SuggestionView; isChair: boolean }) {
   const { t, toast } = useI18n();
-  const { submit, pending, error } = useSubmit(updateSuggestion, () => toast(t.suggestions.saved));
+  const [declining, setDeclining] = useState(false);
+  type Change = Parameters<typeof updateSuggestion>[1];
+  const before = useRef<Change>({ priority: s.priority });
+  const { submit, pending, error } = useSubmit(updateSuggestion, () => {
+    const undo = before.current;
+    setDeclining(false);
+    toast(t.suggestions.saved, () => updateSuggestion(s.id, undo));
+  });
+  const change = (next: Change) => {
+    before.current = "status" in next ? { status: s.status, statusNote: s.statusNote } : { priority: s.priority };
+    submit(s.id, next);
+  };
   return (
     <li className="card grid gap-4 p-5 md:grid-cols-[minmax(0,1fr)_auto] md:gap-8">
       <div className="min-w-0">
@@ -40,6 +51,7 @@ function SuggestionCard({ suggestion: s, isChair }: { suggestion: SuggestionView
         </div>
         <h2 className="break-words font-bold leading-snug">{s.title}</h2>
         <p className="mt-1.5 max-w-prose whitespace-pre-wrap break-words text-sm leading-relaxed">{s.description}</p>
+        {s.statusNote && <p className="mt-3 max-w-prose whitespace-pre-wrap break-words rounded-lg bg-canvas px-3 py-2 text-sm"><span className="font-semibold">{t.suggestions.note}:</span> {s.statusNote}</p>}
         <p className="mt-3 text-xs text-muted">{t.suggestions.by}: {authorLabel(s.author, t)}, {formatDate(s.createdAt, t)}</p>
       </div>
       <div className="grid content-start gap-3 md:w-72">
@@ -47,20 +59,21 @@ function SuggestionCard({ suggestion: s, isChair }: { suggestion: SuggestionView
         {isChair && (
           <div className="grid grid-cols-2 gap-3">
             <Field label={t.issues.priority}>
-              <select className="input" value={s.priority ?? ""} disabled={pending} onChange={(e) => submit(s.id, { priority: (e.target.value || null) as Priority | null })}>
+              <select className="input" value={s.priority ?? ""} disabled={pending} onChange={(e) => change({ priority: (e.target.value || null) as Priority | null })}>
                 <option value="">{t.suggestions.noPriority}</option>
                 {PRIORITIES.map((p) => <option key={p} value={p}>{t.priority[p]}</option>)}
               </select>
             </Field>
             <Field label={t.apartments.status}>
-              <select className="input" value={s.status} disabled={pending} onChange={(e) => submit(s.id, { status: e.target.value as SuggestionStatus })}>
+              <select className="input" value={s.status} disabled={pending} onChange={(e) => (e.target.value === "declined" ? setDeclining(true) : change({ status: e.target.value as SuggestionStatus }))}>
                 {SUGGESTION_STATUSES.map((x) => <option key={x} value={x}>{t.suggestionStatus[x]}</option>)}
               </select>
             </Field>
           </div>
         )}
-        <FormError message={error} />
+        {!declining && <FormError message={error} />}
       </div>
+      {declining && <StatusNoteDialog title={t.suggestions.decline} item={s.title} pending={pending} error={error} onSave={(statusNote) => change({ status: "declined", statusNote })} onClose={() => setDeclining(false)} />}
     </li>
   );
 }

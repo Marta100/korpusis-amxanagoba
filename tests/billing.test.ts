@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { getBilling } from "../src/lib/billing";
 import { addMonths, monthRange, toTbilisiDate } from "../src/lib/dates";
+import { undoLastStatus } from "../src/lib/issue-status";
 import { buildSeed } from "../src/lib/seed";
 import { compareSuggestions } from "../src/lib/suggestions";
 
@@ -42,4 +43,15 @@ test("suggestions rank open ideas first, then by support, then newest", () => {
     s("declined", "declined", 1, "2026-12-03"), s("top", "planned", 5, "2026-11-01"),
   ].sort(compareSuggestions);
   assert.deepEqual(ranked.map((x) => x.id), ["top", "newer", "older", "done", "declined"]);
+});
+
+test("only the chairperson's own recent status change can be undone", () => {
+  const now = new Date("2026-12-17T10:01:00Z");
+  const entry = (status: string, at: string, userId: string) => ({ status, at: new Date(at), by: { userId } });
+  const reported = entry("new", "2026-12-01T10:00:00Z", "resident");
+  const recent = entry("resolved", "2026-12-17T10:00:00Z", "chair");
+  assert.deepEqual(undoLastStatus([reported, recent], "chair", now), [reported]);
+  assert.equal(undoLastStatus([reported, recent], "other", now), null);
+  assert.equal(undoLastStatus([reported, entry("resolved", "2026-12-17T09:00:00Z", "chair")], "chair", now), null);
+  assert.equal(undoLastStatus([recent], "chair", now), null);
 });

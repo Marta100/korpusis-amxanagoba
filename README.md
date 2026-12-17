@@ -39,7 +39,9 @@ An empty database is seeded automatically on first use.
 
 **Demo mode is on by default, so anyone with the link can enter as Chairperson and change data.** For a real
 building, set `DEMO_MODE=false` (disables demo logins and simulated payments), replace the contents of
-`data.json` before the first run, sign up, and promote yourself with `make-chairperson`.
+`data.json` before the first run, sign up, and promote yourself with `make-chairperson`. To show residents where to
+pay, add `"bankAccount": { "recipient": "…", "iban": "…" }` to `building` in that file; without it they are told to
+pay the chairperson or ask for the details.
 
 ## How it works
 

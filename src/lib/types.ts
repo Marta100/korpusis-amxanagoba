@@ -37,6 +37,8 @@ export interface BuildingDoc {
   monthlyFee: number;
   dueDay: number;
   openingBalance: number;
+  /** Shown to residents who owe money when online payment is off. */
+  bankAccount?: { recipient: LocalizedText; iban: string };
   /** First billed month, "YYYY-MM". */
   billingStart: string;
 }
@@ -111,7 +113,7 @@ export interface IssueDoc {
   photoUrl?: string;
   reporter: Author;
   votes: string[];
-  history: { status: IssueStatus; at: Date; by: Author }[];
+  history: { status: IssueStatus; at: Date; by: Author; note?: LocalizedText }[];
   comments: { id: string; author: Author; text: LocalizedText; at: Date }[];
   createdAt: Date;
   updatedAt: Date;
@@ -126,6 +128,8 @@ export interface SuggestionDoc {
   /** Set by the chairperson; null until then. */
   priority: Priority | null;
   status: SuggestionStatus;
+  /** The chairperson's reason for the current status. */
+  statusNote?: LocalizedText;
   author: Author;
   votes: string[];
   createdAt: Date;

@@ -2,10 +2,11 @@
 import { MapPin, MessageSquare, Plus, ThumbsUp } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { createIssue, setIssueStatus } from "@/actions/issues";
+import { createIssue } from "@/actions/issues";
 import type { IssueView } from "@/lib/data";
 import { formatDate } from "@/lib/i18n";
 import { ISSUE_CATEGORIES, ISSUE_STATUSES, PRIORITIES, type IssueStatus } from "@/lib/types";
+import { useIssueStatus } from "./issue-actions";
 import { Modal } from "./modal";
 import { PhotoInput } from "./photo-input";
 import { useI18n, useSubmit } from "./providers";
@@ -52,8 +53,8 @@ export function IssuesBoard({ issues, isChair, floors }: { issues: IssueView[]; 
 }
 
 function IssueCard({ issue: i, isChair }: { issue: IssueView; isChair: boolean }) {
-  const { t, toast } = useI18n();
-  const { submit, pending, error } = useSubmit(setIssueStatus, () => toast(t.issues.statusSaved));
+  const { t } = useI18n();
+  const { change, pending, error, dialog } = useIssueStatus(i.id, i.title);
   return (
     <li className={`card overflow-hidden ${pending ? "opacity-60" : ""}`}>
       <Link href={`/issues/${i.id}`} className="group block -outline-offset-2">
@@ -73,10 +74,11 @@ function IssueCard({ issue: i, isChair }: { issue: IssueView; isChair: boolean }
       </Link>
       {isChair && (
         <div className="border-t border-line p-2">
-          <select aria-label={`${t.issues.setStatus}: ${i.title}`} value={i.status} disabled={pending} onChange={(e) => submit(i.id, e.target.value as IssueStatus)} className="input border-transparent bg-canvas font-medium">
+          <select aria-label={`${t.issues.setStatus}: ${i.title}`} value={i.status} disabled={pending} onChange={(e) => change(e.target.value as IssueStatus)} className="input border-transparent bg-canvas font-medium">
             {ISSUE_STATUSES.map((s) => <option key={s} value={s}>{t.issueStatus[s]}</option>)}
           </select>
           <FormError message={error} />
+          {dialog}
         </div>
       )}
     </li>

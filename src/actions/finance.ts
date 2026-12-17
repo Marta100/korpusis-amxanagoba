@@ -74,7 +74,7 @@ export async function deleteExpense(id: string): Promise<ActionResult> {
 }
 
 /** Only months that are really unpaid are accepted; the amount always comes from the building's fee. */
-async function addPayments(user: UserDoc, apartmentId: string, periods: string[] | "all", method: PaymentMethod): Promise<ActionResult> {
+async function addPayments(user: UserDoc, apartmentId: string, periods: string[], method: PaymentMethod): Promise<ActionResult> {
   const { apartments, payments } = await collections();
   const [building, apartment, paid] = await Promise.all([
     getBuilding(user),
@@ -84,8 +84,8 @@ async function addPayments(user: UserDoc, apartmentId: string, periods: string[]
   if (!apartment) return fail("notFound");
   const date = today();
   const { unpaid } = getBilling(building, new Set(paid.map((p) => p.period)), date);
-  const selected = periods === "all" ? unpaid : [...new Set(periods)];
-  if (!selected.length) return fail(periods === "all" ? "alreadyPaid" : "noMonths");
+  const selected = [...new Set(periods)];
+  if (!selected.length) return fail("noMonths");
   if (selected.some((p) => !unpaid.includes(p))) return fail("alreadyPaid");
   try {
     await payments.insertMany(selected.map((period) => ({
@@ -100,10 +100,12 @@ async function addPayments(user: UserDoc, apartmentId: string, periods: string[]
 }
 
 /** Simulated: records the payment without charging anyone. Disabled when DEMO_MODE=false. */
-export async function payOnline(): Promise<ActionResult> {
+export async function payOnline(periods: string[]): Promise<ActionResult> {
   return withUser("any", async (user) => {
     if (!isDemoMode()) return fail("demoDisabled");
-    return addPayments(user, user.apartmentId, "all", "online");
+    const input = z.array(z.string()).safeParse(periods);
+    if (!input.success) return fail("invalid");
+    return addPayments(user, user.apartmentId, input.data, "online");
   });
 }
 

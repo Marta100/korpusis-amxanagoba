@@ -28,6 +28,7 @@ export function buildSeed(now = new Date()) {
     _id: buildingId, name: b.name, address: b.address, inviteCode: b.inviteCode, floors: b.floors,
     monthlyFee: tetri(b.monthlyFee), dueDay: b.dueDay, openingBalance: tetri(b.openingBalance),
     billingStart: addMonths(currentMonth, b.billingStartOffset),
+    ...("bankAccount" in b ? { bankAccount: b.bankAccount as BuildingDoc["bankAccount"] } : {}),
   };
 
   const apartments: ApartmentDoc[] = seed.apartments.map((a) => ({ _id: apartmentId(a.number), buildingId, ...a }));

@@ -50,13 +50,14 @@ export default async function IssuePage({ params }: { params: Promise<{ id: stri
           </section>
         </div>
         <div className="grid gap-5">
-          {user.role === "chairperson" && <StatusPicker id={issue.id} status={issue.status} />}
+          {user.role === "chairperson" && <StatusPicker id={issue.id} title={issue.title} status={issue.status} />}
           <section className="card p-5">
             <h2 className="mb-4 font-bold">{t.issues.history}</h2>
             <ol className="grid gap-4 border-l-2 border-line pl-4">{[...issue.history].reverse().map((h) => (
               <li key={h.at} className="relative before:absolute before:-left-[1.36rem] before:top-2 before:size-2.5 before:rounded-full before:bg-brand-500 before:ring-2 before:ring-surface">
                 <IssueChip status={h.status} t={t} />
                 <p className="mt-1 text-xs text-muted">{formatDate(h.at, t)}, {authorLabel(h.by, t)}</p>
+                {h.note && <p className="mt-1.5 whitespace-pre-wrap break-words text-sm">{h.note}</p>}
               </li>
             ))}</ol>
           </section>

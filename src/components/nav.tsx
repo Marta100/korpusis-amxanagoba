@@ -98,7 +98,7 @@ export function AppShell({ name, role, apartmentNumber, building, address, child
           </div>
         )}
       </header>
-      <main className="container-page flex-1 py-6 lg:py-8">{children}</main>
+      <main tabIndex={-1} className="container-page flex-1 py-6 outline-none lg:py-8">{children}</main>
       <footer className="border-t border-line bg-surface">
         <p className="container-page py-5 text-xs text-muted"><span className="font-semibold text-ink">{building}</span>, {address}</p>
       </footer>

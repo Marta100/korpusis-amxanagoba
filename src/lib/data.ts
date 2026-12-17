@@ -32,12 +32,12 @@ export interface IssueView {
   commentCount: number; createdAt: string;
 }
 export interface IssueDetail extends IssueView {
-  history: { status: IssueStatus; at: string; by: AuthorView }[];
+  history: { status: IssueStatus; at: string; by: AuthorView; note?: string }[];
   comments: { id: string; text: string; at: string; author: AuthorView }[];
 }
 export interface SuggestionView {
   id: string; title: string; description: string; category: SuggestionCategory; priority: Priority | null;
-  status: SuggestionStatus; author: AuthorView; votes: number; hasVoted: boolean; createdAt: string;
+  status: SuggestionStatus; statusNote?: string; author: AuthorView; votes: number; hasVoted: boolean; createdAt: string;
 }
 
 export async function getBuilding(user: UserDoc): Promise<BuildingDoc> {
@@ -147,7 +147,7 @@ export async function getIssue(user: UserDoc, id: string, locale: Locale): Promi
   if (!i) return null;
   return {
     ...toIssueView(i, user, locale),
-    history: i.history.map((h) => ({ status: h.status, at: h.at.toISOString(), by: toAuthorView(h.by, user, locale) })),
+    history: i.history.map((h) => ({ status: h.status, at: h.at.toISOString(), by: toAuthorView(h.by, user, locale), note: h.note && pick(h.note, locale) })),
     comments: i.comments.map((c) => ({
       id: c.id, text: pick(c.text, locale), at: c.at.toISOString(), author: toAuthorView(c.author, user, locale),
     })),
@@ -158,7 +158,7 @@ export async function getSuggestions(user: UserDoc, locale: Locale): Promise<Sug
   const docs = await (await collections()).suggestions.find({ buildingId: user.buildingId }).toArray();
   return docs.map((s) => ({
     id: s._id, title: pick(s.title, locale), description: pick(s.description, locale), category: s.category,
-    priority: s.priority, status: s.status, author: toAuthorView(s.author, user, locale),
+    priority: s.priority, status: s.status, statusNote: s.statusNote && pick(s.statusNote, locale), author: toAuthorView(s.author, user, locale),
     votes: s.votes.length, hasVoted: s.votes.includes(user._id), createdAt: s.createdAt.toISOString(),
   })).sort(compareSuggestions);
 }

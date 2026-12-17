@@ -3,6 +3,7 @@ import { ApartmentsView } from "@/components/apartments-view";
 import { requireUser } from "@/lib/auth/session";
 import { isDemoMode } from "@/lib/config";
 import { getApartments, getBuilding } from "@/lib/data";
+import { pick } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -18,6 +19,7 @@ export default async function ApartmentsPage() {
     <ApartmentsView
       apartments={apartments} isChair={isChair} fee={building.monthlyFee} dueDay={building.dueDay}
       inviteCode={isChair ? building.inviteCode : undefined} canPay={isDemoMode()}
+      bankAccount={building.bankAccount && { ...building.bankAccount, recipient: pick(building.bankAccount.recipient, locale) }}
     />
   );
 }

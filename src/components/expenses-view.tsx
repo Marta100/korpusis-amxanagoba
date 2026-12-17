@@ -5,7 +5,7 @@ import { deleteExpense, saveExpense } from "@/actions/finance";
 import type { ExpenseView } from "@/lib/data";
 import { formatDate, formatMoney, formatPeriod } from "@/lib/i18n";
 import { EXPENSE_CATEGORIES } from "@/lib/types";
-import { Modal } from "./modal";
+import { DeleteDialog, Modal } from "./modal";
 import { PhotoInput } from "./photo-input";
 import { useI18n, useSubmit } from "./providers";
 import { Field, FormError, PageHeader } from "./ui";
@@ -60,15 +60,15 @@ export function ExpensesView({ expenses, canEdit, today }: { expenses: ExpenseVi
                 </div>
                 <p className="shrink-0 font-bold tabular-nums">{formatMoney(e.amount)}</p>
               </div>
-              {(e.receiptUrl || canEdit) && (
-                <div className="-mx-2 mt-1 flex flex-wrap gap-1 text-xs font-semibold">
-                  {e.receiptUrl && <button type="button" onClick={() => setDialog({ kind: "receipt", expense: e })} className="flex min-h-9 items-center gap-1.5 rounded-md px-2 text-brand-700 hover:bg-brand-50"><ReceiptText size={15} aria-hidden />{t.expenses.viewReceipt}</button>}
+              <div className="-mx-2 mt-1 flex flex-wrap gap-1 text-xs font-semibold">
+                  {e.receiptUrl
+                    ? <button type="button" onClick={() => setDialog({ kind: "receipt", expense: e })} className="flex min-h-9 items-center gap-1.5 rounded-md px-2 text-brand-700 hover:bg-brand-50"><ReceiptText size={15} aria-hidden />{t.expenses.viewReceipt}</button>
+                    : <span className="flex min-h-9 items-center px-2 font-normal text-muted">{t.expenses.noReceipt}</span>}
                   {canEdit && <>
                     <button type="button" aria-label={`${t.common.edit}: ${e.title}`} onClick={() => setDialog({ kind: "form", expense: e })} className="flex min-h-9 items-center gap-1.5 rounded-md px-2 text-muted hover:bg-canvas"><Pencil size={14} aria-hidden />{t.common.edit}</button>
                     <button type="button" aria-label={`${t.common.delete}: ${e.title}`} onClick={() => setDialog({ kind: "delete", expense: e })} className="flex min-h-9 items-center gap-1.5 rounded-md px-2 text-muted hover:bg-overdue-bg hover:text-overdue"><Trash2 size={14} aria-hidden />{t.common.delete}</button>
                   </>}
-                </div>
-              )}
+              </div>
             </li>
           ))}</ul>
         </section>
@@ -87,7 +87,10 @@ export function ExpensesView({ expenses, canEdit, today }: { expenses: ExpenseVi
       </div>
 
       {dialog?.kind === "form" && <ExpenseForm expense={dialog.expense} today={today} onClose={close} />}
-      {dialog?.kind === "delete" && <DeleteDialog expense={dialog.expense!} onClose={close} />}
+      {dialog?.kind === "delete" && (
+        <DeleteDialog id={dialog.expense!.id} title={t.expenses.deleteTitle} text={t.expenses.deleteText(dialog.expense!.title, formatMoney(dialog.expense!.amount))}
+          done={t.expenses.deleted} action={deleteExpense} onClose={close} />
+      )}
       {dialog?.kind === "receipt" && (
         <Modal title={dialog.expense!.title} onClose={close}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -122,21 +125,6 @@ function ExpenseForm({ expense, today, onClose }: { expense?: ExpenseView; today
           <button className="btn-primary" disabled={pending}>{pending ? t.common.saving : t.common.save}</button>
         </div>
       </form>
-    </Modal>
-  );
-}
-
-function DeleteDialog({ expense, onClose }: { expense: ExpenseView; onClose: () => void }) {
-  const { t, toast } = useI18n();
-  const { submit, pending, error } = useSubmit(deleteExpense, () => { onClose(); toast(t.expenses.deleted); });
-  return (
-    <Modal title={t.expenses.deleteTitle} onClose={onClose}>
-      <p className="mb-5 text-sm">{t.expenses.deleteText(expense.title, formatMoney(expense.amount))}</p>
-      <FormError message={error} />
-      <div className="mt-3 flex justify-end gap-2">
-        <button type="button" className="btn-secondary" onClick={onClose}>{t.common.cancel}</button>
-        <button type="button" className="btn-danger" disabled={pending} onClick={() => submit(expense.id)}>{t.common.delete}</button>
-      </div>
     </Modal>
   );
 }

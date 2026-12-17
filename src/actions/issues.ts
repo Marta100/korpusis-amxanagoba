@@ -4,8 +4,9 @@ import { z } from "zod";
 import { getBuilding } from "@/lib/data";
 import { collections } from "@/lib/db";
 import { saveImage } from "@/lib/files";
+import { undoLastStatus } from "@/lib/issue-status";
 import { ISSUE_CATEGORIES, ISSUE_STATUSES, PRIORITIES, type ActionResult, type IssueStatus } from "@/lib/types";
-import { authorOf, fail, withUser } from "./guard";
+import { authorOf, fail, statusNoteSchema, withUser } from "./guard";
 
 const issueSchema = z.object({
   title: z.string().trim().min(3).max(120),
@@ -37,18 +38,37 @@ export async function createIssue(form: FormData): Promise<ActionResult> {
   });
 }
 
-export async function setIssueStatus(id: string, status: IssueStatus): Promise<ActionResult> {
+export async function setIssueStatus(id: string, status: IssueStatus, note = ""): Promise<ActionResult> {
   return withUser("chairperson", async (user) => {
-    if (!ISSUE_STATUSES.includes(status)) return fail("invalid");
+    const text = statusNoteSchema.safeParse(note);
+    if (!ISSUE_STATUSES.includes(status) || !text.success) return fail("invalid");
     const { issues } = await collections();
     const filter = { _id: String(id), buildingId: user.buildingId };
     const now = new Date();
     // The $ne condition keeps a double click from adding the same history entry twice.
     const result = await issues.updateOne({ ...filter, status: { $ne: status } }, {
       $set: { status, updatedAt: now },
-      $push: { history: { status, at: now, by: authorOf(user) } },
+      $push: { history: { status, at: now, by: authorOf(user), ...(text.data ? { note: text.data } : {}) } },
     });
     return result.matchedCount || (await issues.countDocuments(filter)) ? { ok: true } : fail("notFound");
+  });
+}
+
+/** Takes back the chairperson's own latest change, so a slip does not stay in the public history. */
+export async function undoIssueStatus(id: string): Promise<ActionResult> {
+  return withUser("chairperson", async (user) => {
+    const { issues } = await collections();
+    const issue = await issues.findOne({ _id: String(id), buildingId: user.buildingId });
+    if (!issue) return fail("notFound");
+    const now = new Date();
+    const history = undoLastStatus(issue.history, user._id, now);
+    if (!history) return fail("undoExpired");
+    // Matching updatedAt makes this fail, not overwrite, if the issue changed in between.
+    const result = await issues.updateOne(
+      { _id: issue._id, buildingId: user.buildingId, updatedAt: issue.updatedAt },
+      { $set: { status: history.at(-1)!.status, history, updatedAt: now } },
+    );
+    return result.matchedCount ? { ok: true } : fail("generic");
   });
 }
 
