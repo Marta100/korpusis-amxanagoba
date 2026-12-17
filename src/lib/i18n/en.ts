@@ -13,7 +13,7 @@ export const en: Dict = {
   },
   home: {
     title: "Know where your building's money goes", lead: "The shared fund, expenses, payments and repairs on one website, instead of scattered group chats.",
-    demoNote: "A demo building with fictional data. No account needed.", featuresTitle: "What every resident can see",
+    demoNote: "A demo building with fictional data. No account needed.", demoOnlyNote: "A demo building with fictional data. Changes are temporary and may disappear at any time.", featuresTitle: "What every resident can see",
     fundTitle: "Fund and expenses", fund: "How much was collected, what it was spent on and what is left. Expenses can include a photo of the receipt.",
     paymentsTitle: "Apartment payments", payments: "Which apartments have paid and which are overdue. Neighbours' names and debts stay hidden.",
     issuesTitle: "Issues with photos", issues: "A burned-out bulb or a stuck elevator: add a photo and follow it until it's fixed.",

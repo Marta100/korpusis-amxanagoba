@@ -22,9 +22,18 @@ export function DemoButtons({ className = "grid" }: { className?: string }) {
   );
 }
 
-export function SignInForm({ demo }: { demo: boolean }) {
+export function SignInForm({ demo, demoOnly }: { demo: boolean; demoOnly: boolean }) {
   const { t } = useI18n();
   const { submit, pending, error } = useSubmit(signIn, enter);
+  if (demoOnly) {
+    return (
+      <>
+        <h1 className="mb-6 text-2xl font-bold">{t.auth.signInTitle}</h1>
+        <DemoButtons />
+        <p className="mt-2 text-sm text-muted">{t.home.demoOnlyNote}</p>
+      </>
+    );
+  }
   return (
     <>
       <h1 className="text-2xl font-bold">{t.auth.signInTitle}</h1>

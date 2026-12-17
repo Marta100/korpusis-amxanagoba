@@ -5,6 +5,7 @@ import { credentialsProvider, registerResident } from "@/lib/auth/providers/cred
 import { demoProvider } from "@/lib/auth/providers/demo";
 import type { AuthResult } from "@/lib/auth/providers/types";
 import { createSession, destroySession } from "@/lib/auth/session";
+import { isDemoOnly } from "@/lib/config";
 import { LOCALE_COOKIE } from "@/lib/i18n";
 import { ROLES, type ActionResult, type Locale, type Role } from "@/lib/types";
 
@@ -25,6 +26,7 @@ export async function signIn(form: FormData): Promise<ActionResult> {
 }
 
 export async function signUp(form: FormData): Promise<ActionResult> {
+  if (isDemoOnly()) return { ok: false, error: "generic" }; // an account could not be kept
   const input = z.object({
     name: z.string().trim().min(2).max(80),
     email,

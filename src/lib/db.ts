@@ -1,4 +1,5 @@
 import { MongoClient, type Db } from "mongodb";
+import { isDemoOnly } from "./config";
 import { seedIfEmpty } from "./seed";
 import type { ApartmentDoc, BuildingDoc, ExpenseDoc, FileDoc, IssueDoc, PaymentDoc, SuggestionDoc, UserDoc } from "./types";
 
@@ -27,7 +28,8 @@ async function openDatabase(): Promise<Db> {
     await client.connect();
     return client.db(process.env.MONGODB_DB || "korpusi");
   }
-  if (process.env.NODE_ENV !== "production") {
+  // shortcut: each Vercel instance has its own copy that resets on restart; set MONGODB_URI to keep data.
+  if (process.env.NODE_ENV !== "production" || isDemoOnly()) {
     console.log("[db] MONGODB_URI is empty: using temporary in-memory data from data.json.");
     return (await import("./local-db")).createLocalDb();
   }

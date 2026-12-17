@@ -26,6 +26,11 @@ An empty database is seeded automatically on first use.
 
 ## Deploy to Vercel
 
+**Without a database:** import the repository and deploy; no settings are needed. The site then runs as a demo from
+`data.json`: only the demo buttons work, and changes are temporary and can differ between visitors.
+
+**With MongoDB (required for real use):**
+
 1. Create a free MongoDB Atlas cluster and a database user. Under Network Access, allow `0.0.0.0/0`
    (Vercel has no fixed IP addresses), so use a long random database password.
 2. Push this folder to a Git repository and import it in Vercel.

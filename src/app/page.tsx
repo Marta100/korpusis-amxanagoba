@@ -5,7 +5,7 @@ import { DemoButtons } from "@/components/auth-forms";
 import { Facade } from "@/components/facade";
 import { LocaleSwitch, Logo } from "@/components/nav";
 import { getCurrentUser } from "@/lib/auth/session";
-import { isDemoMode } from "@/lib/config";
+import { isDemoMode, isDemoOnly } from "@/lib/config";
 import { getI18n } from "@/lib/i18n/server";
 
 /** Public page: it must never show data from a real building. */
@@ -25,7 +25,7 @@ export default async function HomePage() {
           <div className="flex items-center gap-2 sm:gap-3">
             <LocaleSwitch />
             <Link href="/login" className="btn-secondary">{t.auth.signIn}</Link>
-            <Link href="/signup" className="btn-primary hidden sm:inline-flex">{t.auth.signUp}</Link>
+            {!isDemoOnly() && <Link href="/signup" className="btn-primary hidden sm:inline-flex">{t.auth.signUp}</Link>}
           </div>
         </div>
       </header>
@@ -39,7 +39,7 @@ export default async function HomePage() {
                 {isDemoMode() ? (
                   <>
                     <DemoButtons className="flex flex-col sm:flex-row" />
-                    <p className="mt-2 text-sm text-brand-100">{t.home.demoNote}</p>
+                    <p className="mt-2 text-sm text-brand-100">{isDemoOnly() ? t.home.demoOnlyNote : t.home.demoNote}</p>
                   </>
                 ) : <Link href="/signup" className="btn-primary">{t.auth.signUp}</Link>}
               </div>
@@ -58,12 +58,12 @@ export default async function HomePage() {
             ))}
           </ul>
         </section>
-        <section className="border-t border-line bg-surface">
+        {!isDemoOnly() && <section className="border-t border-line bg-surface">
           <div className="container-page flex flex-wrap items-center justify-between gap-6 py-10">
             <div><h2 className="text-lg font-bold">{t.home.joinTitle}</h2><p className="mt-1 text-sm text-muted">{t.home.join}</p></div>
             <Link href="/signup" className="btn-primary">{t.auth.signUp}</Link>
           </div>
-        </section>
+        </section>}
       </main>
     </div>
   );
