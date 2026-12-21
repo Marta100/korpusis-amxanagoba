@@ -5,9 +5,11 @@ import { credentialsProvider, registerResident } from "@/lib/auth/providers/cred
 import { demoProvider } from "@/lib/auth/providers/demo";
 import type { AuthResult } from "@/lib/auth/providers/types";
 import { createSession, destroySession } from "@/lib/auth/session";
+import { collections } from "@/lib/db";
 import { isDemoOnly } from "@/lib/config";
 import { LOCALE_COOKIE } from "@/lib/i18n";
 import { ROLES, type ActionResult, type Locale, type Role } from "@/lib/types";
+import { fail, withUser } from "./guard";
 
 const email = z.string().trim().toLowerCase().pipe(z.email().max(200));
 // bcrypt only reads the first 72 bytes, so longer passwords are refused instead of silently cut.
@@ -35,7 +37,25 @@ export async function signUp(form: FormData): Promise<ActionResult> {
     apartmentNumber: z.coerce.number().int().positive(),
   }).safeParse(Object.fromEntries(form));
   if (!input.success) return { ok: false, error: "invalid" };
-  return finish(await registerResident(input.data));
+  // No session yet: the chairperson approves the account first.
+  const result = await registerResident(input.data);
+  return result.ok ? { ok: true } : result;
+}
+
+export async function approveResident(id: string): Promise<ActionResult> {
+  return withUser("chairperson", async (user) => {
+    const result = await (await collections()).users.updateOne(
+      { _id: String(id), buildingId: user.buildingId, pending: true }, { $unset: { pending: "" } },
+    );
+    return result.matchedCount ? { ok: true } : fail("notFound");
+  });
+}
+
+export async function rejectResident(id: string): Promise<ActionResult> {
+  return withUser("chairperson", async (user) => {
+    const result = await (await collections()).users.deleteOne({ _id: String(id), buildingId: user.buildingId, pending: true });
+    return result.deletedCount ? { ok: true } : fail("notFound");
+  });
 }
 
 export async function demoSignIn(role: Role): Promise<ActionResult> {

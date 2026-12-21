@@ -1,6 +1,7 @@
 "use client";
 import { ShieldCheck, UserRound } from "lucide-react";
 import Link from "next/link";
+import { useState } from "react";
 import { demoSignIn, signIn, signUp } from "@/actions/auth";
 import { useI18n, useSubmit } from "./providers";
 import { Field, FormError } from "./ui";
@@ -57,7 +58,17 @@ export function SignInForm({ demo, demoOnly }: { demo: boolean; demoOnly: boolea
 
 export function SignUpForm({ demoCode }: { demoCode?: string }) {
   const { t } = useI18n();
-  const { submit, pending, error } = useSubmit(signUp, enter);
+  const [done, setDone] = useState(false);
+  const { submit, pending, error } = useSubmit(signUp, () => setDone(true));
+  if (done) {
+    return (
+      <>
+        <h1 className="text-2xl font-bold">{t.auth.signUpTitle}</h1>
+        <p role="status" className="mt-6 rounded-lg bg-paid-bg p-4 text-sm font-medium text-paid">{t.auth.signedUp}</p>
+        <Link href="/login" className="btn-primary mt-6 w-full">{t.auth.signIn}</Link>
+      </>
+    );
+  }
   return (
     <>
       <h1 className="text-2xl font-bold">{t.auth.signUpTitle}</h1>

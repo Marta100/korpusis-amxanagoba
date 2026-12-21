@@ -10,6 +10,6 @@ if (!uri || !email) {
 }
 const client = await new MongoClient(uri).connect();
 const result = await client.db(process.env.MONGODB_DB || "korpusi").collection("users")
-  .updateOne({ email }, { $set: { role: "chairperson" } });
-console.log(result.matchedCount ? `${email} is now a chairperson.` : `No account found for ${email}.`);
+  .updateOne({ email }, { $set: { role: "chairperson" }, $unset: { pending: "" } });
+console.log(result.matchedCount ? `${email} is now an approved chairperson.` : `No account found for ${email}.`);
 await client.close();

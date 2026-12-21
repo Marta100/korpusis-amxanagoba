@@ -35,11 +35,13 @@ An empty database is seeded automatically on first use.
    (Vercel has no fixed IP addresses), so use a long random database password.
 2. Push this folder to a Git repository and import it in Vercel.
 3. Add environment variables: `MONGODB_URI`, `JWT_SECRET` (32+ random characters), and optionally `MONGODB_DB`.
+   For a demo with saved data, also add `DEMO_MODE=true`.
 4. Deploy. The first page view creates the indexes and loads the demo data.
 
-**Demo mode is on by default, so anyone with the link can enter as Chairperson and change data.** For a real
-building, set `DEMO_MODE=false` (disables demo logins and simulated payments), replace the contents of
-`data.json` before the first run, sign up, and promote yourself with `make-chairperson`. To show residents where to
+**With a database, demo logins and simulated payments are off unless `DEMO_MODE=true`.** With it, anyone with the
+link can enter as Chairperson and change the saved data, so use it only for a demo. For a real building, leave
+`DEMO_MODE` empty, replace the contents of `data.json` before the first run, sign up, and promote yourself with
+`make-chairperson` (this also approves your account). Later sign-ups wait for your approval on Overview. To show residents where to
 pay, add `"bankAccount": { "recipient": "…", "iban": "…" }` to `building` in that file; without it they are told to
 pay the chairperson or ask for the details.
 

@@ -3,6 +3,7 @@ import { compare, hash } from "bcryptjs";
 import { randomUUID } from "node:crypto";
 import { collections, isDuplicateKey } from "../../db";
 import type { UserDoc } from "../../types";
+import { afterFailure, isLocked } from "../lockout";
 import type { AuthProvider, AuthResult } from "./types";
 
 const COST = 11;
@@ -12,13 +13,24 @@ const dummyHash = hash("no-such-user", COST);
 export const credentialsProvider: AuthProvider<{ email: string; password: string }> = {
   id: "credentials",
   async authenticate({ email, password }) {
-    const user = await (await collections()).users.findOne({ email });
+    const { users } = await collections();
+    const user = await users.findOne({ email });
+    const now = new Date();
+    if (user && isLocked(user, now)) return { ok: false, error: "tooManyAttempts" };
     const matches = await compare(password, user?.passwordHash ?? (await dummyHash));
-    return user?.passwordHash && matches ? { ok: true, user } : { ok: false, error: "badCredentials" };
+    if (!user?.passwordHash || !matches) {
+      if (user?.passwordHash) await users.updateOne({ _id: user._id }, afterFailure(user.failedSignIns ?? 0, now));
+      return { ok: false, error: "badCredentials" };
+    }
+    if (user.failedSignIns || user.lockedUntil) await users.updateOne({ _id: user._id }, { $unset: { failedSignIns: "", lockedUntil: "" } });
+    return user.pending ? { ok: false, error: "pendingApproval" } : { ok: true, user };
   },
 };
 
-/** Creates a resident. The invite code decides the building; the role is never taken from input. */
+/**
+ * Creates a resident who waits for the chairperson's approval: anyone with the building code could otherwise
+ * claim any apartment and see its owner's details. The role is never taken from input.
+ */
 export async function registerResident(input: {
   name: string; email: string; password: string; inviteCode: string; apartmentNumber: number;
 }): Promise<AuthResult> {
@@ -32,7 +44,7 @@ export async function registerResident(input: {
     _id: randomUUID(), buildingId: building._id, apartmentId: apartment._id, apartmentNumber: apartment.number,
     name: input.name, email: input.email, role: "resident",
     identities: [{ provider: "credentials", providerId: input.email }],
-    passwordHash: await hash(input.password, COST), createdAt: new Date(),
+    passwordHash: await hash(input.password, COST), pending: true, createdAt: new Date(),
   };
   try {
     await users.insertOne(user);

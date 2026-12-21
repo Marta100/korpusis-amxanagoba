@@ -3,10 +3,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { FundChart } from "@/components/fund-chart";
 import { MyApartment } from "@/components/my-apartment";
+import { PendingAccounts } from "@/components/pending-accounts";
 import { IssueChip, PageHeader } from "@/components/ui";
 import { requireUser } from "@/lib/auth/session";
 import { isDemoMode } from "@/lib/config";
-import { getApartments, getBuilding, getExpenses, getFinance, getIssues } from "@/lib/data";
+import { getApartments, getBuilding, getExpenses, getFinance, getIssues, getPendingAccounts } from "@/lib/data";
 import { formatDate, formatMoney, pick, type Dict } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
 
@@ -17,8 +18,9 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function DashboardPage() {
   const user = await requireUser();
   const { locale, t } = await getI18n();
-  const [building, finance, apartments, expenses, issues] = await Promise.all([
+  const [building, finance, apartments, expenses, issues, pendingAccounts] = await Promise.all([
     getBuilding(user), getFinance(user), getApartments(user, locale), getExpenses(user, locale, 5), getIssues(user, locale),
+    getPendingAccounts(user, locale),
   ]);
   const mine = apartments.find((a) => a.isMine);
   const overdue = apartments.filter((a) => a.status === "overdue");
@@ -33,6 +35,7 @@ export default async function DashboardPage() {
       {/* On phones this comes first; on wide screens it sits beside the chart. */}
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="grid min-w-0 gap-5 lg:col-start-2 lg:row-start-2">
+          <PendingAccounts accounts={pendingAccounts} />
           {mine && !(isChair && mine.status === "paid") && (
             <MyApartment
               apartment={mine} fee={building.monthlyFee} dueDay={building.dueDay} canPay={isDemoMode()}

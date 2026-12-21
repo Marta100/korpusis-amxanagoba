@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { signToken, verifyToken } from "../src/lib/auth/token";
+import { isDemoMode } from "../src/lib/config";
 
 const set = (values: Record<string, string | undefined>) => {
   for (const key of ["NODE_ENV", "MONGODB_URI", "JWT_SECRET", "DEMO_MODE"]) {
@@ -8,6 +9,17 @@ const set = (values: Record<string, string | undefined>) => {
     else Object.assign(process.env, { [key]: values[key] });
   }
 };
+
+test("demo logins stay off with a database unless DEMO_MODE=true", () => {
+  set({});
+  assert.equal(isDemoMode(), true);
+  set({ MONGODB_URI: "mongodb://db" });
+  assert.equal(isDemoMode(), false);
+  set({ MONGODB_URI: "mongodb://db", DEMO_MODE: "true" });
+  assert.equal(isDemoMode(), true);
+  set({ DEMO_MODE: "false" });
+  assert.equal(isDemoMode(), false);
+});
 
 test("production runs without a secret only as a demo with no database", async () => {
   set({ NODE_ENV: "production" });

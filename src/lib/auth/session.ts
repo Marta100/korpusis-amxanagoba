@@ -27,7 +27,7 @@ export const getCurrentUser = cache(async (): Promise<UserDoc | null> => {
   const userId = await verifyToken((await cookies()).get(SESSION_COOKIE)?.value);
   if (!userId) return null;
   const user = await (await collections()).users.findOne({ _id: userId });
-  return user && (!user.isDemo || isDemoMode()) ? user : null;
+  return user && !user.pending && (!user.isDemo || isDemoMode()) ? user : null;
 });
 
 /** For pages: sends visitors without a session to the sign-in page. */

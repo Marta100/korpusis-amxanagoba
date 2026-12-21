@@ -65,6 +65,10 @@ export interface UserDoc {
   identities: { provider: string; providerId: string }[];
   passwordHash?: string;
   isDemo?: boolean;
+  /** Set at sign-up; the account cannot sign in until the chairperson approves it. */
+  pending?: boolean;
+  failedSignIns?: number;
+  lockedUntil?: Date;
   createdAt: Date;
 }
 

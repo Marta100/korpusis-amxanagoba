@@ -35,6 +35,7 @@ export interface IssueDetail extends IssueView {
   history: { status: IssueStatus; at: string; by: AuthorView; note?: string }[];
   comments: { id: string; text: string; at: string; author: AuthorView }[];
 }
+export interface PendingAccount { id: string; name: string; email: string; apartmentNumber: number }
 export interface SuggestionView {
   id: string; title: string; description: string; category: SuggestionCategory; priority: Priority | null;
   status: SuggestionStatus; statusNote?: string; author: AuthorView; votes: number; hasVoted: boolean; createdAt: string;
@@ -152,6 +153,12 @@ export async function getIssue(user: UserDoc, id: string, locale: Locale): Promi
       id: c.id, text: pick(c.text, locale), at: c.at.toISOString(), author: toAuthorView(c.author, user, locale),
     })),
   };
+}
+
+export async function getPendingAccounts(user: UserDoc, locale: Locale): Promise<PendingAccount[]> {
+  if (user.role !== "chairperson") return [];
+  const docs = await (await collections()).users.find({ buildingId: user.buildingId, pending: true }).sort({ createdAt: 1 }).toArray();
+  return docs.map((u) => ({ id: u._id, name: pick(u.name, locale), email: u.email, apartmentNumber: u.apartmentNumber }));
 }
 
 export async function getSuggestions(user: UserDoc, locale: Locale): Promise<SuggestionView[]> {

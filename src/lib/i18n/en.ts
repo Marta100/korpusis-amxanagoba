@@ -26,7 +26,7 @@ export const en: Dict = {
     email: "Email", password: "Password", passwordHint: "At least 8 characters", name: "Full name", inviteCode: "Building code",
     inviteHint: "Your chairperson can give you this code.", demoCode: (c) => `Demo code: ${c}`, apartmentNumber: "Apartment number",
     noAccount: "No account yet?", haveAccount: "Already have an account?", demoTitle: "Try it without an account",
-    demoResident: "Enter as Resident", demoChair: "Enter as Chairperson", or: "or sign in with email",
+    signedUp: "Account created. The chairperson needs to approve it before you can sign in.", demoResident: "Enter as Resident", demoChair: "Enter as Chairperson", or: "or sign in with email",
     point1: "Fund balance and every expense, with any attached receipts", point2: "Payment status for each apartment", point3: "Issues with photos and live status",
   },
   dashboard: {
@@ -35,6 +35,9 @@ export const en: Dict = {
     ofTotal: (a, b) => `${a} of ${b}`, chart: "Income and expenses", chartSub: "Last 6 months, ₾", income: "Income", expense: "Expenses",
     showTable: "Table", showChart: "Chart", recentExpenses: "Recent expenses", activeIssues: "Active issues", noIssues: "No active issues.",
     noExpenses: "No expenses yet.", overdueList: "Overdue apartments", noOverdue: "No overdue apartments.",
+    pendingTitle: "Sign-ups waiting for approval", pendingHint: "Approve only people you know live in that apartment.", approve: "Approve", reject: "Reject",
+    approved: "Account approved", rejected: "Sign-up rejected", rejectTitle: "Reject this sign-up?",
+    rejectText: (name, apartment) => `${name} (${apartment}) will be removed. They can sign up again later.`,
   },
   my: {
     title: "My apartment", allPaid: "All months are paid. Thank you!", dueBy: (d) => `Please pay by day ${d} of this month.`,
@@ -84,7 +87,8 @@ export const en: Dict = {
     badApartment: "This building has no apartment with that number.", emailTaken: "An account with this email already exists.", demoDisabled: "Demo mode is turned off.",
     imageTooLarge: "The photo is too large.", imageType: "Choose a JPG, PNG or WebP photo.", amount: "Enter an amount from 0.01 to 1,000,000 ₾.",
     date: "The date is invalid or in the future.", alreadyPaid: "This month is already paid. Refresh the page.", notFound: "Record not found. Refresh the page.",
-    noMonths: "Select at least one month.", undoExpired: "It's too late to undo this. Choose the status again.", pageTitle: "The page could not be loaded", retry: "Try again",
+    noMonths: "Select at least one month.", pendingApproval: "Your account is waiting for the chairperson's approval.",
+    tooManyAttempts: "Too many wrong passwords. Try again in 15 minutes.", undoExpired: "It's too late to undo this. Choose the status again.", pageTitle: "The page could not be loaded", retry: "Try again",
   },
   months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
   monthsShort: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
