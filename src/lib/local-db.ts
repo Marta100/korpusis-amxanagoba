@@ -1,7 +1,7 @@
 import { find, update } from "mingo";
 import type { Db } from "mongodb";
 
-// A temporary in-memory stand-in for MongoDB, used when MONGODB_URI is empty (local development and demo deployments).
+// A temporary in-memory stand-in for MongoDB, used when MONGODB_URI is empty in local development.
 // It runs no separate program, so it also works where Windows blocks mongod.exe.
 // It covers just the calls this app makes; anything else fails loudly. Data is lost on restart.
 

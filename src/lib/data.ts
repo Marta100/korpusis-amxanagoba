@@ -14,7 +14,7 @@ import type {
 
 export interface PaymentView { id: string; period: string; amount: number; method: PaymentMethod; paidOn: string }
 export interface ApartmentPrivate {
-  owner: string; phone: string; areaM2: number; debt: number; unpaid: string[]; overdue: string[]; payments: PaymentView[];
+  owner: string; debt: number; unpaid: string[]; overdue: string[]; payments: PaymentView[];
 }
 export interface ApartmentView {
   id: string; number: number; floor: number; status: PaymentStatus; isMine: boolean;
@@ -102,7 +102,7 @@ export async function getApartments(user: UserDoc, locale: Locale): Promise<Apar
     const view: ApartmentView = { id: a._id, number: a.number, floor: a.floor, status: billing.status, isMine };
     if (user.role === "chairperson" || isMine) {
       view.details = {
-        owner: pick(a.owner, locale), phone: a.phone, areaM2: a.areaM2, debt: billing.debt,
+        owner: pick(a.owner, locale), debt: billing.debt,
         unpaid: billing.unpaid, overdue: billing.overdue,
         payments: own.map((p) => ({ id: p._id, period: p.period, amount: p.amount, method: p.method, paidOn: p.paidOn })),
       };

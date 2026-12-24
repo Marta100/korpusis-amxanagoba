@@ -8,6 +8,12 @@ export const fail = (error: string): ActionResult => ({ ok: false, error });
 
 export const statusNoteSchema = z.string().trim().max(500);
 
+/** "12.50" or "12,50" GEL to tetri; NaN when it is not a valid amount. */
+export const parseGel = (value: unknown) => {
+  const text = String(value ?? "").trim().replace(",", ".");
+  return /^\d{1,7}(\.\d{1,2})?$/.test(text) ? Math.round(Number(text) * 100) : NaN;
+};
+
 export const authorOf = (user: UserDoc): Author => ({
   userId: user._id, name: user.name, role: user.role, apartmentNumber: user.apartmentNumber,
 });

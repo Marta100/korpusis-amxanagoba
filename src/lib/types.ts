@@ -1,5 +1,5 @@
 export type Locale = "ka" | "en";
-/** Seed data is bilingual; text typed by users is a plain string. */
+/** Text typed by users is a plain string; a record may also hold both languages. */
 export type LocalizedText = string | { ka: string; en: string };
 
 export const ROLES = ["resident", "chairperson"] as const;
@@ -23,7 +23,7 @@ export type SuggestionCategory = (typeof SUGGESTION_CATEGORIES)[number];
 export const SUGGESTION_STATUSES = ["new", "planned", "done", "declined"] as const;
 export type SuggestionStatus = (typeof SUGGESTION_STATUSES)[number];
 
-export type PaymentMethod = "online" | "cash" | "transfer";
+export type PaymentMethod = "cash" | "transfer";
 export type PaymentStatus = "paid" | "pending" | "overdue";
 
 // ---- MongoDB documents. Money is always stored in tetri (1 GEL = 100 tetri). ----
@@ -37,7 +37,7 @@ export interface BuildingDoc {
   monthlyFee: number;
   dueDay: number;
   openingBalance: number;
-  /** Shown to residents who owe money when online payment is off. */
+  /** Shown to residents who owe money. */
   bankAccount?: { recipient: LocalizedText; iban: string };
   /** First billed month, "YYYY-MM". */
   billingStart: string;
@@ -48,9 +48,8 @@ export interface ApartmentDoc {
   buildingId: string;
   number: number;
   floor: number;
-  areaM2: number;
+  /** Name of the registered resident; empty until someone's account is approved. */
   owner: LocalizedText;
-  phone: string;
 }
 
 export interface UserDoc {
@@ -64,7 +63,6 @@ export interface UserDoc {
   /** Sign-in methods linked to this user. Google will add { provider: "google", providerId: sub }. */
   identities: { provider: string; providerId: string }[];
   passwordHash?: string;
-  isDemo?: boolean;
   /** Set at sign-up; the account cannot sign in until the chairperson approves it. */
   pending?: boolean;
   failedSignIns?: number;
@@ -82,7 +80,7 @@ export interface PaymentDoc {
   method: PaymentMethod;
   /** Calendar date of the payment, "YYYY-MM-DD". */
   paidOn: string;
-  recordedBy: string | null;
+  recordedBy: string;
 }
 
 export interface ExpenseDoc {

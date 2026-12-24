@@ -60,7 +60,7 @@ export async function undoIssueStatus(id: string, status: IssueStatus): Promise<
     const { issues } = await collections();
     const issue = await issues.findOne({ _id: String(id), buildingId: user.buildingId });
     if (!issue) return fail("notFound");
-    // Already gone. Common in the demo without a database, where each server instance has its own data.
+    // Already undone or changed since.
     if (issue.status !== status) return { ok: true };
     const now = new Date();
     const history = undoLastStatus(issue.history, user._id, now);

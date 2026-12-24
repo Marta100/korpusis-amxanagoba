@@ -3,7 +3,6 @@ import { test } from "node:test";
 import { getBilling } from "../src/lib/billing";
 import { addMonths, monthRange, toTbilisiDate } from "../src/lib/dates";
 import { undoLastStatus } from "../src/lib/issue-status";
-import { buildSeed } from "../src/lib/seed";
 import { compareSuggestions } from "../src/lib/suggestions";
 
 const rules = { billingStart: "2026-11", dueDay: 15, monthlyFee: 3000 };
@@ -28,12 +27,6 @@ test("months cross the year boundary", () => {
 
 test("dates use Tbilisi time", () => {
   assert.equal(toTbilisiDate(new Date("2026-12-31T21:00:00Z")), "2027-01-01");
-});
-
-test("demo data seeded on the 1st of a month has no future or duplicate records", () => {
-  const { payments, expenses } = buildSeed(new Date("2027-02-01T08:00:00Z"));
-  assert.ok([...payments.map((p) => p.paidOn), ...expenses.map((e) => e.date)].every((d) => d <= "2027-02-01"));
-  assert.equal(new Set(payments.map((p) => p.apartmentId + p.period)).size, payments.length);
 });
 
 test("suggestions rank open ideas first, then by support, then newest", () => {

@@ -2,7 +2,6 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { getBilling } from "@/lib/billing";
-import { isDemoMode } from "@/lib/config";
 import { getBuilding } from "@/lib/data";
 import { isValidDate, today } from "@/lib/dates";
 import { collections, isDuplicateKey } from "@/lib/db";
@@ -10,7 +9,7 @@ import { deleteImage, saveImage } from "@/lib/files";
 import { pick } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
 import { EXPENSE_CATEGORIES, type ActionResult, type LocalizedText, type PaymentMethod, type UserDoc } from "@/lib/types";
-import { fail, withUser } from "./guard";
+import { fail, parseGel, withUser } from "./guard";
 
 const expenseSchema = z.object({
   title: z.string().trim().min(2).max(120),
@@ -25,9 +24,8 @@ export async function saveExpense(form: FormData): Promise<ActionResult> {
       title: form.get("title"), description: form.get("description") ?? "", category: form.get("category"),
     });
     if (!input.success) return fail("invalid");
-    const amountText = String(form.get("amount") ?? "").trim().replace(",", ".");
-    const amount = /^\d{1,7}(\.\d{1,2})?$/.test(amountText) ? Math.round(Number(amountText) * 100) : 0;
-    if (amount < 1 || amount > 100_000_000) return fail("amount");
+    const amount = parseGel(form.get("amount"));
+    if (!(amount >= 1 && amount <= 100_000_000)) return fail("amount");
     const date = String(form.get("date") ?? "");
     if (!isValidDate(date) || date > today()) return fail("date");
 
@@ -48,7 +46,7 @@ export async function saveExpense(form: FormData): Promise<ActionResult> {
       return { ok: true, id: _id };
     }
 
-    // Keep both languages of seeded text unless the person really changed it.
+    // Keep both languages of bilingual text unless the person really changed it.
     const { locale } = await getI18n();
     const keep = (old: LocalizedText, next: string) => (pick(old, locale) === next ? old : next);
     const dropReceipt = Boolean(image.url) || form.get("removeReceipt") === "on";
@@ -90,23 +88,13 @@ async function addPayments(user: UserDoc, apartmentId: string, periods: string[]
   try {
     await payments.insertMany(selected.map((period) => ({
       _id: randomUUID(), buildingId: user.buildingId, apartmentId, period, amount: building.monthlyFee, method,
-      paidOn: date, recordedBy: method === "online" ? null : user._id,
+      paidOn: date, recordedBy: user._id,
     })));
   } catch (error) {
     if (isDuplicateKey(error)) return fail("alreadyPaid");
     throw error;
   }
   return { ok: true };
-}
-
-/** Simulated: records the payment without charging anyone. Disabled when DEMO_MODE=false. */
-export async function payOnline(periods: string[]): Promise<ActionResult> {
-  return withUser("any", async (user) => {
-    if (!isDemoMode()) return fail("demoDisabled");
-    const input = z.array(z.string()).safeParse(periods);
-    if (!input.success) return fail("invalid");
-    return addPayments(user, user.apartmentId, input.data, "online");
-  });
 }
 
 export async function recordPayment(form: FormData): Promise<ActionResult> {

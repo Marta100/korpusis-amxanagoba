@@ -6,7 +6,6 @@ import { MyApartment } from "@/components/my-apartment";
 import { PendingAccounts } from "@/components/pending-accounts";
 import { IssueChip, PageHeader } from "@/components/ui";
 import { requireUser } from "@/lib/auth/session";
-import { isDemoMode } from "@/lib/config";
 import { getApartments, getBuilding, getExpenses, getFinance, getIssues, getPendingAccounts } from "@/lib/data";
 import { formatDate, formatMoney, pick, type Dict } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
@@ -38,7 +37,7 @@ export default async function DashboardPage() {
           <PendingAccounts accounts={pendingAccounts} />
           {mine && !(isChair && mine.status === "paid") && (
             <MyApartment
-              apartment={mine} fee={building.monthlyFee} dueDay={building.dueDay} canPay={isDemoMode()}
+              apartment={mine} fee={building.monthlyFee} dueDay={building.dueDay}
               bankAccount={building.bankAccount && { ...building.bankAccount, recipient: pick(building.bankAccount.recipient, locale) }}
             />
           )}

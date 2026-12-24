@@ -30,6 +30,6 @@ export async function saveImage(user: UserDoc, value: FormDataEntryValue | null)
 }
 
 export async function deleteImage(user: UserDoc, url: string | undefined) {
-  if (!url?.startsWith("/api/files/")) return; // seeded images are static files
+  if (!url?.startsWith("/api/files/")) return;
   await (await collections()).files.deleteOne({ _id: url.slice("/api/files/".length), buildingId: user.buildingId });
 }

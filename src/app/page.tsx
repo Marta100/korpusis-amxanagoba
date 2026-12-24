@@ -1,11 +1,9 @@
 import { Building2, ReceiptText, Wrench } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { DemoButtons } from "@/components/auth-forms";
 import { Facade } from "@/components/facade";
 import { LocaleSwitch, Logo } from "@/components/nav";
 import { getCurrentUser } from "@/lib/auth/session";
-import { isDemoMode, isDemoOnly } from "@/lib/config";
 import { getI18n } from "@/lib/i18n/server";
 
 /** Public page: it must never show data from a real building. */
@@ -25,7 +23,7 @@ export default async function HomePage() {
           <div className="flex items-center gap-2 sm:gap-3">
             <LocaleSwitch />
             <Link href="/login" className="btn-secondary">{t.auth.signIn}</Link>
-            {!isDemoOnly() && <Link href="/signup" className="btn-primary hidden sm:inline-flex">{t.auth.signUp}</Link>}
+            <Link href="/signup" className="btn-primary hidden sm:inline-flex">{t.auth.signUp}</Link>
           </div>
         </div>
       </header>
@@ -35,14 +33,7 @@ export default async function HomePage() {
             <div className="pb-14 lg:self-center lg:pb-20">
               <h1 className="max-w-3xl text-3xl font-bold leading-tight text-balance sm:text-4xl xl:text-5xl xl:leading-tight">{t.home.title}</h1>
               <p className="mt-5 max-w-xl text-base leading-relaxed text-brand-100 sm:text-lg">{t.home.lead}</p>
-              <div className="mt-8 text-ink">
-                {isDemoMode() ? (
-                  <>
-                    <DemoButtons className="flex flex-col sm:flex-row" />
-                    <p className="mt-2 text-sm text-brand-100">{isDemoOnly() ? t.home.demoOnlyNote : t.home.demoNote}</p>
-                  </>
-                ) : <Link href="/signup" className="btn-primary">{t.auth.signUp}</Link>}
-              </div>
+              <Link href="/signup" className="btn-primary mt-8">{t.auth.signUp}</Link>
             </div>
             <div className="hidden lg:block"><Facade /></div>
           </div>
@@ -58,12 +49,12 @@ export default async function HomePage() {
             ))}
           </ul>
         </section>
-        {!isDemoOnly() && <section className="border-t border-line bg-surface">
+        <section className="border-t border-line bg-surface">
           <div className="container-page flex flex-wrap items-center justify-between gap-6 py-10">
             <div><h2 className="text-lg font-bold">{t.home.joinTitle}</h2><p className="mt-1 text-sm text-muted">{t.home.join}</p></div>
             <Link href="/signup" className="btn-primary">{t.auth.signUp}</Link>
           </div>
-        </section>}
+        </section>
       </main>
     </div>
   );

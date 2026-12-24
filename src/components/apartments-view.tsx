@@ -17,8 +17,8 @@ const WINDOW = {
   overdue: ["border-[#f2b5b0] bg-overdue-bg text-overdue", CircleAlert],
 } as const;
 
-export function ApartmentsView({ apartments, isChair, fee, dueDay, inviteCode, canPay, bankAccount }: {
-  apartments: ApartmentView[]; isChair: boolean; fee: number; dueDay: number; inviteCode?: string; canPay: boolean; bankAccount?: BankAccount;
+export function ApartmentsView({ apartments, isChair, fee, dueDay, inviteCode, bankAccount }: {
+  apartments: ApartmentView[]; isChair: boolean; fee: number; dueDay: number; inviteCode?: string; bankAccount?: BankAccount;
 }) {
   const { t } = useI18n();
   const [filter, setFilter] = useState<PaymentStatus | null>(null);
@@ -81,7 +81,7 @@ export function ApartmentsView({ apartments, isChair, fee, dueDay, inviteCode, c
               </li>
             ))}</ul>
           </section>
-        ) : mine && <MyApartment apartment={mine} fee={fee} dueDay={dueDay} canPay={canPay} bankAccount={bankAccount} showHistory />}
+        ) : mine && <MyApartment apartment={mine} fee={fee} dueDay={dueDay} bankAccount={bankAccount} showHistory />}
       </div>
 
       {selected?.details && <ApartmentDialog key={selected.id} apartment={selected} fee={fee} onClose={() => setSelectedId(null)} />}
@@ -96,8 +96,7 @@ function ApartmentDialog({ apartment, fee, onClose }: { apartment: ApartmentView
   return (
     <Modal title={`${t.common.apartment(apartment.number)}, ${t.common.floor(apartment.floor)}`} onClose={onClose}>
       <dl className="grid grid-cols-2 gap-4 text-sm">
-        <Item label={t.apartments.owner}>{d.owner}</Item>
-        <Item label={t.apartments.phone}><a href={`tel:${d.phone.replace(/\s/g, "")}`} className="text-brand-700 underline underline-offset-4">{d.phone}</a></Item>
+        <Item label={t.apartments.owner}>{d.owner || t.apartments.noOwner}</Item>
         <Item label={t.apartments.status}><PaymentChip status={apartment.status} t={t} /></Item>
         <Item label={t.apartments.debt}><span className="font-bold tabular-nums">{formatMoney(d.debt)}</span></Item>
       </dl>

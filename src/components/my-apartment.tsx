@@ -1,20 +1,15 @@
 "use client";
-import { Info } from "lucide-react";
-import { useState } from "react";
-import { payOnline } from "@/actions/finance";
 import type { ApartmentView } from "@/lib/data";
 import { formatDate, formatMoney, formatPeriod } from "@/lib/i18n";
-import { Modal } from "./modal";
-import { useI18n, useSubmit } from "./providers";
-import { FormError, PaymentChip } from "./ui";
+import { useI18n } from "./providers";
+import { PaymentChip } from "./ui";
 
 export interface BankAccount { recipient: string; iban: string }
 
-export function MyApartment({ apartment, fee, dueDay, canPay, bankAccount, showHistory }: {
-  apartment: ApartmentView; fee: number; dueDay: number; canPay: boolean; bankAccount?: BankAccount; showHistory?: boolean;
+export function MyApartment({ apartment, fee, dueDay, bankAccount, showHistory }: {
+  apartment: ApartmentView; fee: number; dueDay: number; bankAccount?: BankAccount; showHistory?: boolean;
 }) {
   const { t } = useI18n();
-  const [open, setOpen] = useState(false);
   const { unpaid, payments } = apartment.details!;
   const due = unpaid.length * fee;
   return (
@@ -24,16 +19,13 @@ export function MyApartment({ apartment, fee, dueDay, canPay, bankAccount, showH
         <PaymentChip status={apartment.status} t={t} />
       </div>
       {due > 0 ? (
-        <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
-          <div>
-            <p className="text-xs text-muted">{t.my.owed}</p>
-            <p className="text-2xl font-bold">{formatMoney(due)}</p>
-            <p className="mt-1 text-xs text-muted">{apartment.status === "pending" ? t.my.dueBy(dueDay) : unpaid.map((p) => formatPeriod(p, t)).join(", ")}</p>
-          </div>
-          {canPay && <button type="button" className="btn-primary" onClick={() => setOpen(true)}>{t.my.pay}</button>}
+        <div className="mt-4">
+          <p className="text-xs text-muted">{t.my.owed}</p>
+          <p className="text-2xl font-bold">{formatMoney(due)}</p>
+          <p className="mt-1 text-xs text-muted">{apartment.status === "pending" ? t.my.dueBy(dueDay) : unpaid.map((p) => formatPeriod(p, t)).join(", ")}</p>
         </div>
       ) : <p className="mt-3 text-sm text-muted">{t.my.allPaid}</p>}
-      {due > 0 && !canPay && <HowToPay bankAccount={bankAccount} reference={`${t.common.apartment(apartment.number)}, ${unpaid.map((p) => formatPeriod(p, t)).join(", ")}`} />}
+      {due > 0 && <HowToPay bankAccount={bankAccount} reference={`${t.common.apartment(apartment.number)}, ${unpaid.map((p) => formatPeriod(p, t)).join(", ")}`} />}
 
       {showHistory && (
         <div className="mt-5 border-t border-line pt-4">
@@ -48,23 +40,7 @@ export function MyApartment({ apartment, fee, dueDay, canPay, bankAccount, showH
           )}
         </div>
       )}
-
-      {open && <PayDialog number={apartment.number} unpaid={unpaid} fee={fee} onClose={() => setOpen(false)} />}
     </section>
-  );
-}
-
-function PayDialog({ number, unpaid, fee, onClose }: { number: number; unpaid: string[]; fee: number; onClose: () => void }) {
-  const { t, toast } = useI18n();
-  const [selected, setSelected] = useState(unpaid.slice(0, 1));
-  const { submit, pending, error } = useSubmit(payOnline, () => { onClose(); toast(t.my.paid); });
-  return (
-    <Modal title={`${t.my.payTitle}, ${t.common.apartment(number)}`} onClose={onClose}>
-      <p className="mb-5 flex gap-2.5 rounded-lg bg-pending-bg p-3 text-sm text-pending"><Info size={18} className="mt-0.5 shrink-0" aria-hidden />{t.my.simulated}</p>
-      <MonthPicker unpaid={unpaid} fee={fee} selected={selected} onChange={setSelected} />
-      <FormError message={error} />
-      <button type="button" className="btn-primary mt-5 w-full" disabled={pending || !selected.length} onClick={() => submit(selected)}>{pending ? t.common.saving : t.my.confirmPay(formatMoney(selected.length * fee))}</button>
-    </Modal>
   );
 }
 

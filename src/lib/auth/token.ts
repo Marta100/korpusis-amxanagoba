@@ -1,5 +1,4 @@
 import { jwtVerify, SignJWT } from "jose";
-import { isDemoOnly } from "../config";
 
 // Only signing and verifying live here (no database), so proxy.ts can use it too.
 export const SESSION_COOKIE = "korpusi_session";
@@ -8,9 +7,9 @@ export const SESSION_SECONDS = 60 * 60 * 24 * 7;
 function secret(): Uint8Array {
   const value = process.env.JWT_SECRET;
   if (value && value.length >= 32) return new TextEncoder().encode(value);
-  // The public fallback below is safe only while there are no real accounts or data to protect.
-  if (process.env.NODE_ENV === "production" && !isDemoOnly()) throw new Error("JWT_SECRET must be set to at least 32 characters.");
-  return new TextEncoder().encode("public-fallback-for-demo-and-local-development-only");
+  // The public fallback below is safe only with the temporary local database.
+  if (process.env.NODE_ENV === "production" || process.env.MONGODB_URI) throw new Error("JWT_SECRET must be set to at least 32 characters.");
+  return new TextEncoder().encode("public-fallback-for-local-development-only");
 }
 
 /** The token holds only the user id; role and building are read fresh from the database. */

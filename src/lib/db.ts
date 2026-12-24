@@ -1,6 +1,5 @@
-import { MongoClient, type Db } from "mongodb";
-import { isDemoOnly } from "./config";
-import { seedIfEmpty } from "./seed";
+import type { Db } from "mongodb";
+import { connectMongo } from "./mongo-client";
 import type { ApartmentDoc, BuildingDoc, ExpenseDoc, FileDoc, IssueDoc, PaymentDoc, SuggestionDoc, UserDoc } from "./types";
 
 // Cached on globalThis so warm serverless invocations and dev hot reloads reuse one connection.
@@ -17,20 +16,17 @@ export function getDb(): Promise<Db> {
 async function connect(): Promise<Db> {
   const db = await openDatabase();
   await ensureIndexes(db);
-  await seedIfEmpty(db);
   return db;
 }
 
 async function openDatabase(): Promise<Db> {
   const uri = process.env.MONGODB_URI;
   if (uri) {
-    const client = new MongoClient(uri, { maxPoolSize: 10, serverSelectionTimeoutMS: 10_000 });
-    await client.connect();
+    const client = await connectMongo(uri, { maxPoolSize: 10, serverSelectionTimeoutMS: 10_000 });
     return client.db(process.env.MONGODB_DB || "korpusi");
   }
-  // shortcut: each Vercel instance has its own copy that resets on restart; set MONGODB_URI to keep data.
-  if (process.env.NODE_ENV !== "production" || isDemoOnly()) {
-    console.log("[db] MONGODB_URI is empty: using temporary in-memory data from data.json.");
+  if (process.env.NODE_ENV !== "production") {
+    console.log("[db] MONGODB_URI is empty: using an empty temporary database that resets on restart.");
     return (await import("./local-db")).createLocalDb();
   }
   throw new Error("MONGODB_URI is not set. Add your MongoDB Atlas connection string to the environment variables.");
