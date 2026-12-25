@@ -1,4 +1,4 @@
-# კორპუსი · Korpusi
+# ამხანაგობა · Amkhanagoba
 
 A responsive website for an apartment building, for desktop and mobile browsers: shared fund, expenses with receipts, payment status per
 apartment, maintenance issues with photos, and ranked suggestions for improvements. Georgian and English. Next.js (App Router) + MongoDB.

@@ -32,13 +32,13 @@ export default async function HomePage() {
       <main>
         <section className="hero on-dark">
           <BuildingPhoto word={t.brand} />
-          <div className="container-page relative flex flex-wrap items-end justify-between gap-x-12 gap-y-8 pb-8 text-white lg:pb-12">
-            <div className="max-w-2xl">
+          <div className="container-page relative flex flex-wrap items-end justify-between gap-x-12 gap-y-8 pb-8 lg:flex-nowrap text-white lg:pb-12">
+            <div className="max-w-2xl xl:max-w-3xl">
               <h1 className="text-3xl font-bold leading-tight text-balance sm:text-4xl xl:text-5xl xl:leading-tight">{t.home.title}</h1>
               <p className="mt-4 max-w-xl leading-relaxed text-pretty sm:text-lg">{t.home.lead}</p>
               <Link href="/signup?building=1" className="btn-primary mt-6 min-h-12 px-6 text-base">{t.auth.registerBuilding}</Link>
             </div>
-            <dl className="hidden w-80 rounded-xl border border-white/25 bg-night/55 px-5 py-2 text-sm backdrop-blur-md md:block">
+            <dl className="hidden w-80 shrink-0 rounded-xl border border-white/25 bg-night/55 px-5 py-2 text-sm backdrop-blur-md md:block">
               {facts.map(([label, value]) => (
                 <div key={label} className="flex justify-between gap-4 border-b border-white/20 py-2.5 last:border-0"><dt>{label}</dt><dd className="text-right font-semibold">{value}</dd></div>
               ))}
