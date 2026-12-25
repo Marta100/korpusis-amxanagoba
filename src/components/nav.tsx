@@ -18,7 +18,7 @@ const ITEMS = [
 export function Logo() {
   const { t } = useI18n();
   return (
-    <span className="text-xl font-bold">{t.brand}</span>
+    <span className="block max-w-48 text-sm font-bold leading-tight 2xl:text-base 2xl:leading-tight">{t.brand}</span>
   );
 }
 

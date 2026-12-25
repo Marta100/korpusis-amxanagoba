@@ -1,5 +1,5 @@
 export const ka = {
-  brand: "ბ.მ.ა.", photoName: ["ბინათ მესაკუთრეთა", "ამხანაგობა"],
+  brand: "ბინათ მესაკუთრეთა ამხანაგობა", photoWord: "ამხანაგობა",
   tagline: "თქვენი კორპუსის ხარჯები, გადასახადები და პრობლემები ერთ გამჭვირვალე სივრცეში.",
   nav: { dashboard: "მიმოხილვა", expenses: "ხარჯები", apartments: "ბინები", issues: "პრობლემები", suggestions: "იდეები", logout: "გასვლა", menu: "მენიუ", language: "ენა" },
   roles: { resident: "მობინადრე", chairperson: "თავმჯდომარე" },

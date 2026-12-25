@@ -17,7 +17,7 @@ export default async function AuthLayout({ children }: { children: React.ReactNo
         <main className="mx-auto my-auto w-full max-w-sm px-5 py-10 sm:px-0">{children}</main>
       </div>
       <aside className="hero on-dark top-0 hidden h-svh text-white lg:sticky lg:flex">
-        <BuildingPhoto name={t.photoName} />
+        <BuildingPhoto word={t.photoWord} />
         <div className="relative p-12">
           <p className="max-w-lg text-2xl font-bold leading-snug text-balance xl:text-3xl">{t.tagline}</p>
           <ul className="mt-6 grid gap-2.5 text-sm">
