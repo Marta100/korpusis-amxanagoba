@@ -1,7 +1,7 @@
 import type { Dict } from "./ka";
 
 export const en: Dict = {
-  brand: "Amkhanagoba",
+  brand: "B.M.A.", photoName: ["Apartment Owners’", "Association"],
   tagline: "Your building's expenses, payments and issues in one transparent place.",
   nav: { dashboard: "Overview", expenses: "Expenses", apartments: "Apartments", issues: "Issues", suggestions: "Suggestions", logout: "Sign out", menu: "Menu", language: "Language" },
   roles: { resident: "Resident", chairperson: "Chairperson" },

@@ -31,7 +31,7 @@ export default async function HomePage() {
       </header>
       <main>
         <section className="hero on-dark">
-          <BuildingPhoto word={t.brand} />
+          <BuildingPhoto name={t.photoName} />
           <div className="container-page relative flex flex-wrap items-end justify-between gap-x-12 gap-y-8 pb-8 lg:flex-nowrap text-white lg:pb-12">
             <div className="max-w-2xl xl:max-w-3xl">
               <h1 className="text-3xl font-bold leading-tight text-balance sm:text-4xl xl:text-5xl xl:leading-tight">{t.home.title}</h1>
