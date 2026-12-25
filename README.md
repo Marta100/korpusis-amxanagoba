@@ -43,7 +43,7 @@ copy `.env.example` to `.env.local` and fill in `MONGODB_URI` and `JWT_SECRET`.
 1. In Google Cloud Console, open **Google Auth Platform**, fill in the branding and choose the **External** audience.
 2. Create a client of type **Web application** with these authorized redirect URIs:
    `http://localhost:3000/api/auth/google/callback` and `https://<your site>/api/auth/google/callback`.
-3. Put its ID and secret in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (`.env.local`, and Vercel for the live site).
+3. Put its ID in `GOOGLE_CLIENT_ID` (`.env.local`, and Vercel for the live site). The client secret is not used.
 4. Publish the app under **Audience**; until then only the test users listed there can sign in.
 
 New Google users still choose a building and apartment, and residents still wait for approval. An email that already has

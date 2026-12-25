@@ -26,9 +26,7 @@ test("sign-up and session tokens cannot replace each other", async () => {
   assert.equal(await verifyGoogleSignUp(await signToken("user")), null);
 });
 
-test("the verifier itself is never sent to Google's sign-in page", () => {
-  const url = new URL(googleAuthUrl("app", "http://localhost:3000/cb", { state: "s", nonce: "n", verifier: "secret-verifier" }));
-  assert.equal(url.searchParams.get("state"), "s");
-  assert.ok(url.searchParams.get("code_challenge"));
-  assert.ok(!url.href.includes("secret-verifier"));
+test("the sign-in link asks Google to post a token tied to this attempt", () => {
+  const query = new URL(googleAuthUrl("app", "http://localhost:3000/cb", { state: "s", nonce: "n" })).searchParams;
+  assert.deepEqual(["response_type", "response_mode", "state", "nonce"].map((k) => query.get(k)), ["id_token", "form_post", "s", "n"]);
 });

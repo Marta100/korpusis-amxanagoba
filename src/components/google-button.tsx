@@ -1,9 +1,9 @@
 import { getI18n } from "@/lib/i18n/server";
-import { googleClient } from "@/lib/auth/google";
+import { googleClientId } from "@/lib/auth/google";
 
 /** Shown under the email form; nothing is rendered until Google sign-in is set up. */
 export async function GoogleButton() {
-  if (!googleClient()) return null;
+  if (!googleClientId()) return null;
   const { t } = await getI18n();
   return (
     <>
