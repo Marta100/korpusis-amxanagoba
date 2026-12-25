@@ -60,10 +60,10 @@ export function PriorityLabel({ priority, t }: { priority: Priority; t: Dict }) 
 
 export function PageHeader({ title, sub, children }: { title: string; sub?: string; children?: React.ReactNode }) {
   return (
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+    <header className="page-band on-dark flex flex-wrap items-end justify-between gap-4">
       <div>
-        <h1 className="text-2xl font-bold text-balance">{title}</h1>
-        {sub && <p className="mt-1 text-sm text-muted">{sub}</p>}
+        <h1 className="text-2xl font-bold text-balance lg:text-4xl">{title}</h1>
+        {sub && <p className="mt-1.5 text-sm text-white/85 lg:text-base">{sub}</p>}
       </div>
       {children}
     </header>

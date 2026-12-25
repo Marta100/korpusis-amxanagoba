@@ -54,7 +54,7 @@ export default async function DashboardPage() {
         </div>
 
         <section className="card grid overflow-hidden lg:col-span-2 lg:row-start-1 lg:grid-cols-[1.15fr_2fr]">
-          <div className="bg-brand-700 p-5 text-white sm:p-6">
+          <div className="bg-night p-5 text-white sm:p-6">
             <h2 className="text-sm font-medium text-brand-100">{t.dashboard.balance}</h2>
             <p className="mt-2 text-4xl font-bold tracking-tight">{formatMoney(finance.balance)}</p>
             <dl className="mt-5 grid gap-1.5 text-sm text-brand-50">

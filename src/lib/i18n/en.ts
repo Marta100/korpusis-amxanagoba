@@ -15,6 +15,7 @@ export const en: Dict = {
   },
   home: {
     title: "Know where your building's money goes", lead: "The shared fund, expenses, payments and repairs on one website, instead of scattered group chats.",
+    upTo: (n: number) => `up to ${n}`, languages: "Georgian, English", access: "Residents join", accessBy: "with a building code",
     featuresTitle: "What every resident can see",
     fundTitle: "Fund and expenses", fund: "How much was collected, what it was spent on and what is left. Expenses can include a photo of the receipt.",
     paymentsTitle: "Apartment payments", payments: "Which apartments have paid and which are overdue. Neighbours' names and debts stay hidden.",

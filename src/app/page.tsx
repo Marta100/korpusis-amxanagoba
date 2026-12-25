@@ -1,61 +1,69 @@
-import { Building2, ReceiptText, Wrench } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Facade } from "@/components/facade";
+import { BuildingPhoto } from "@/components/building-photo";
 import { LocaleSwitch, Logo } from "@/components/nav";
 import { getCurrentUser } from "@/lib/auth/session";
+import { today } from "@/lib/dates";
+import { formatDate } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
 
 /** Public page: it must never show data from a real building. */
 export default async function HomePage() {
   if (await getCurrentUser()) redirect("/dashboard");
   const { t } = await getI18n();
-  const features = [
-    [ReceiptText, t.home.fundTitle, t.home.fund],
-    [Building2, t.home.paymentsTitle, t.home.payments],
-    [Wrench, t.home.issuesTitle, t.home.issues],
-  ] as const;
+  const features = [[t.home.fundTitle, t.home.fund], [t.home.paymentsTitle, t.home.payments], [t.home.issuesTitle, t.home.issues]];
+  // Must stay equal to the limits the sign-up form accepts (actions/auth.ts).
+  const facts = [[t.auth.apartmentCount, t.home.upTo(500)], [t.auth.floors, t.home.upTo(60)], [t.nav.language, t.home.languages], [t.home.access, t.home.accessBy]];
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="border-b border-line bg-surface">
-        <div className="container-page flex min-h-16 flex-wrap items-center justify-between gap-x-4 gap-y-2 py-2">
+    <>
+      <header className="absolute inset-x-0 top-0 z-10">
+        <div className="container-page flex min-h-16 items-center justify-between gap-4 py-3 text-night">
           <Logo />
-          <div className="flex items-center gap-2 sm:gap-3">
+          <div className="flex items-center gap-3">
             <LocaleSwitch />
-            <Link href="/login" className="btn-secondary">{t.auth.signIn}</Link>
-            <Link href="/signup" className="btn-primary hidden sm:inline-flex">{t.auth.signUp}</Link>
+            <Link href="/login" className="inline-flex min-h-10 items-center px-2 text-sm font-semibold underline-offset-4 hover:underline">{t.auth.signIn}</Link>
           </div>
         </div>
+        <div className="container-page hidden justify-between text-xs font-medium text-night lg:flex">
+          <span>{[t.nav.expenses, t.nav.apartments, t.nav.issues, t.nav.suggestions].join(" · ")}</span>
+          <span>{formatDate(today(), t)}</span>
+        </div>
       </header>
-      <main className="flex-1">
-        <section className="overflow-hidden bg-brand-950 text-white">
-          <div className="container-page grid items-end gap-12 pt-14 lg:grid-cols-[3fr_2fr] lg:pt-20">
-            <div className="pb-14 lg:self-center lg:pb-20">
-              <h1 className="max-w-3xl text-3xl font-bold leading-tight text-balance sm:text-4xl xl:text-5xl xl:leading-tight">{t.home.title}</h1>
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-brand-100 sm:text-lg">{t.home.lead}</p>
-              <Link href="/signup" className="btn-primary mt-8">{t.auth.signUp}</Link>
+      <main>
+        <section className="hero on-dark">
+          <BuildingPhoto word={t.brand} />
+          <div className="container-page relative flex flex-wrap items-end justify-between gap-x-12 gap-y-8 pb-8 text-white lg:pb-12">
+            <div className="max-w-2xl">
+              <h1 className="text-3xl font-bold leading-tight text-balance sm:text-4xl xl:text-5xl xl:leading-tight">{t.home.title}</h1>
+              <p className="mt-4 max-w-xl leading-relaxed text-pretty sm:text-lg">{t.home.lead}</p>
+              <Link href="/signup?building=1" className="btn-primary mt-6 min-h-12 px-6 text-base">{t.auth.registerBuilding}</Link>
             </div>
-            <div className="hidden lg:block"><Facade /></div>
+            <dl className="hidden w-80 rounded-xl border border-white/25 bg-night/55 px-5 py-2 text-sm backdrop-blur-md md:block">
+              {facts.map(([label, value]) => (
+                <div key={label} className="flex justify-between gap-4 border-b border-white/20 py-2.5 last:border-0"><dt>{label}</dt><dd className="text-right font-semibold">{value}</dd></div>
+              ))}
+            </dl>
           </div>
         </section>
-        <section className="container-page py-14 lg:py-20">
-          <h2 className="text-2xl font-bold text-balance">{t.home.featuresTitle}</h2>
-          <ul className="mt-8 grid gap-8 md:grid-cols-3 lg:gap-12">
-            {features.map(([Icon, title, text]) => (
-              <li key={title} className="border-t-2 border-brand-500 pt-5">
-                <h3 className="flex items-center gap-2.5 font-bold"><Icon size={20} className="text-brand-700" aria-hidden />{title}</h3>
-                <p className="mt-2 max-w-prose text-sm leading-relaxed text-muted">{text}</p>
-              </li>
+        <section className="container-page py-16 lg:py-28">
+          <h2 className="max-w-2xl text-2xl font-bold text-balance sm:text-3xl">{t.home.featuresTitle}</h2>
+          <dl className="mt-10 border-t border-line">
+            {features.map(([title, text]) => (
+              <div key={title} className="grid gap-x-12 gap-y-2 border-b border-line py-7 md:grid-cols-2 lg:py-9">
+                <dt className="text-xl font-bold lg:text-2xl">{title}</dt>
+                <dd className="max-w-prose leading-relaxed text-muted text-pretty">{text}</dd>
+              </div>
             ))}
-          </ul>
+          </dl>
         </section>
-        <section className="border-t border-line bg-surface">
-          <div className="container-page flex flex-wrap items-center justify-between gap-6 py-10">
-            <div><h2 className="text-lg font-bold">{t.home.joinTitle}</h2><p className="mt-1 text-sm text-muted">{t.home.join}</p></div>
-            <Link href="/signup" className="btn-primary">{t.auth.signUp}</Link>
+        <section className="on-dark bg-night text-white">
+          <div className="container-page py-14 lg:py-20">
+            <h2 className="text-2xl font-bold text-balance">{t.home.joinTitle}</h2>
+            <p className="mt-2 max-w-prose text-brand-100 text-pretty">{t.home.join}</p>
+            <Link href="/signup" className="mt-4 inline-flex min-h-11 items-center font-semibold text-dusk underline underline-offset-4">{t.auth.joinBuilding}</Link>
           </div>
         </section>
       </main>
-    </div>
+    </>
   );
 }

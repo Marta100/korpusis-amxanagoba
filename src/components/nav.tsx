@@ -18,10 +18,7 @@ const ITEMS = [
 export function Logo() {
   const { t } = useI18n();
   return (
-    <span className="flex items-center gap-2.5 text-lg font-bold">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/icon.svg" alt="" width={32} height={32} /> {t.brand}
-    </span>
+    <span className="text-xl font-bold">{t.brand}</span>
   );
 }
 
@@ -58,7 +55,7 @@ export function AppShell({ name, role, apartmentNumber, building, address, child
     return (
       <Link
         key={key} href={href} onClick={() => setOpen(false)} aria-current={active ? "page" : undefined}
-        className={`flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-sm font-medium xl:min-h-10 ${active ? "bg-brand-50 text-brand-800" : "text-muted hover:bg-canvas hover:text-ink"}`}
+        className={`flex min-h-11 items-center gap-2.5 rounded-lg px-3 text-sm font-medium xl:min-h-10 ${active ? "bg-white/10 text-dusk" : "text-white/80 hover:bg-white/10 hover:text-white"}`}
       >
         <Icon size={18} aria-hidden /> {t.nav[key]}
       </Link>
@@ -67,38 +64,38 @@ export function AppShell({ name, role, apartmentNumber, building, address, child
   const account = (
     <div className="min-w-0 text-sm leading-tight">
       <p className="truncate font-semibold">{name}</p>
-      <p className="mt-0.5 whitespace-nowrap text-xs text-muted">{t.roles[role]} · {t.common.apartment(apartmentNumber)}</p>
+      <p className="mt-0.5 whitespace-nowrap text-xs text-white/75">{t.roles[role]} · {t.common.apartment(apartmentNumber)}</p>
     </div>
   );
   const signOutButton = (
-    <button type="button" onClick={() => logout()} disabled={pending} className="flex min-h-10 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-medium text-muted hover:bg-canvas hover:text-ink">
+    <button type="button" onClick={() => logout()} disabled={pending} className="flex min-h-10 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white">
       <LogOut size={16} aria-hidden /> {t.nav.logout}
     </button>
   );
   return (
-    <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-40 border-b border-line bg-surface" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
+    <div className="flex min-h-dvh flex-col overflow-x-clip">
+      <header className="on-dark sticky top-0 z-40 bg-night text-white" onKeyDown={(e) => e.key === "Escape" && setOpen(false)}>
         <div className="container-page flex h-16 items-center gap-6">
           <Link href="/dashboard" className="rounded-lg"><Logo /></Link>
           <nav className="hidden gap-1 xl:flex">{links}</nav>
           <div className="ml-auto hidden items-center gap-4 xl:flex"><LocaleSwitch />{account}{signOutButton}</div>
           <button
             type="button" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(!open)}
-            className="ml-auto flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold hover:bg-canvas xl:hidden"
+            className="ml-auto flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold hover:bg-white/10 xl:hidden"
           >
             {open ? <X size={20} aria-hidden /> : <Menu size={20} aria-hidden />} {t.nav.menu}
           </button>
         </div>
         {open && (
-          <div id="site-menu" className="border-t border-line xl:hidden">
+          <div id="site-menu" className="border-t border-white/20 xl:hidden">
             <div className="container-page grid gap-3 py-4">
               <nav className="grid gap-1">{links}</nav>
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">{account}<LocaleSwitch />{signOutButton}</div>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/20 pt-4">{account}<LocaleSwitch />{signOutButton}</div>
             </div>
           </div>
         )}
       </header>
-      <main tabIndex={-1} className="container-page flex-1 py-6 outline-none lg:py-8">{children}</main>
+      <main tabIndex={-1} className="container-page flex-1 pb-6 outline-none lg:pb-8">{children}</main>
       <footer className="border-t border-line bg-surface">
         <p className="container-page py-5 text-xs text-muted"><span className="font-semibold text-ink">{building}</span>, {address}</p>
       </footer>

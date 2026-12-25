@@ -6,7 +6,7 @@ import "./globals.css";
 
 const georgian = Noto_Sans_Georgian({ subsets: ["georgian", "latin"], variable: "--font-georgian", display: "swap" });
 
-export const viewport: Viewport = { themeColor: "#0f766e" };
+export const viewport: Viewport = { themeColor: "#0a1f1d" };
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();

@@ -50,9 +50,9 @@ export function SignInForm({ googleError, children }: { googleError?: string; ch
 }
 
 /** With `google`, the email is already proven, so the form asks only for the building and apartment. */
-export function SignUpForm({ google, children }: { google?: { name: string; email: string }; children?: React.ReactNode }) {
+export function SignUpForm({ google, registerFirst = false, children }: { google?: { name: string; email: string }; registerFirst?: boolean; children?: React.ReactNode }) {
   const { t } = useI18n();
-  const [registering, setRegistering] = useState(false);
+  const [registering, setRegistering] = useState(registerFirst);
   const [done, setDone] = useState(false);
   const join = useSubmit(signUp, () => setDone(true));
   const register = useSubmit(registerBuilding, enter);

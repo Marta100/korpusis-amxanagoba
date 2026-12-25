@@ -31,7 +31,7 @@ export function ApartmentsView({ apartments, isChair, fee, dueDay, inviteCode, b
   return (
     <>
       <PageHeader title={t.apartments.title} sub={t.apartments.sub(formatMoney(fee), dueDay)}>
-        {inviteCode && <p className="text-right text-xs text-muted">{t.apartments.invite}<span className="mt-0.5 block select-all font-mono text-base font-semibold text-ink">{inviteCode}</span></p>}
+        {inviteCode && <p className="text-xs text-white/85 sm:text-right">{t.apartments.invite}<span className="mt-0.5 block select-all font-mono text-base font-semibold text-white">{inviteCode}</span></p>}
       </PageHeader>
 
       <div role="group" aria-label={t.apartments.status} className="mb-5 flex flex-wrap gap-2">

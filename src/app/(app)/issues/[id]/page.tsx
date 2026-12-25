@@ -18,11 +18,11 @@ export default async function IssuePage({ params }: { params: Promise<{ id: stri
   const { locale, t } = await getI18n();
   const issue = await getIssue(user, (await params).id, locale);
   if (!issue) notFound();
-  const back = <Link href="/issues" className="mb-4 inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold text-brand-700 hover:underline"><ArrowLeft size={16} aria-hidden />{t.issues.back}</Link>;
+  const back = <Link href="/issues" className="inline-flex min-h-9 items-center gap-1.5 text-sm font-semibold hover:underline"><ArrowLeft size={16} aria-hidden />{t.issues.back}</Link>;
 
   return (
     <>
-      {back}
+      <div className="page-band on-dark">{back}</div>
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <div className="grid min-w-0 gap-5">
           <article className="card overflow-hidden">

@@ -13,6 +13,8 @@
   --color-brand-700: #0f766e;
   --color-brand-800: #115e58;
   --color-brand-950: #0b3834;
+  --color-night: #0a1f1d;
+  --color-dusk: #f7bd72; /* the lit windows in the home page photo */
   --color-expense: #eb6834;
   --color-paid: #176b45;
   --color-paid-bg: #e2f4ea;
@@ -27,21 +29,47 @@
   button, select, summary { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
   :focus-visible { outline: 2px solid var(--color-brand-700); outline-offset: 2px; }
-  dialog::backdrop { background: rgb(11 56 52 / 0.45); }
+  .on-dark :focus-visible { outline-color: var(--color-dusk); }
+  dialog::backdrop { background: rgb(8 26 24 / 0.6); }
 }
 
 @layer components {
   .container-page { @apply mx-auto w-full max-w-[96rem] px-4 sm:px-6 lg:px-8; }
   .card { @apply rounded-xl border border-line bg-surface; }
   .btn, .btn-primary, .btn-secondary, .btn-danger { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:opacity-60; }
-  .btn-primary { @apply bg-brand-700 text-white hover:bg-brand-800; }
+  .btn-primary { @apply bg-dusk text-night hover:bg-[#ffcf8f]; }
   .btn-secondary { @apply border border-line bg-surface hover:bg-canvas; }
   .btn-danger { @apply bg-overdue text-white hover:bg-[#8f2020]; }
   .input { @apply block min-h-10 w-full rounded-lg border border-[#b9c8c5] bg-surface px-3 py-2 text-base sm:text-sm; }
   /* Edge adds its own reveal button; ours works in every browser. */
   .input::-ms-reveal { display: none; }
+  /* Full-width photo strip behind each page title. The wrapper in nav.tsx clips the few pixels under the scrollbar. */
+  .page-band {
+    @apply mb-6 bg-night bg-cover py-8 text-white lg:mb-8 lg:py-12;
+    margin-inline: calc(50% - 50vw); padding-inline: calc(50vw - 50%);
+    background-image: linear-gradient(90deg, rgb(8 26 24 / 0.9), rgb(8 26 24 / 0.75) 45%, rgb(8 26 24 / 0.55)), url("../assets/building.webp"); background-position: 50% 42%;
+  }
   .chip { @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold; }
 }
+
+@layer components {
+  /* Home page and sign-in photo. The stage keeps the photo's own shape, so the word stays lined up with the roof on every screen. */
+  .hero { position: relative; display: flex; min-height: max(100svh, 40rem); align-items: flex-end; overflow: hidden; background: var(--color-night); padding-top: 24rem; container-type: inline-size; }
+  .hero-stage { position: absolute; top: 0; left: 50%; width: max(100cqw, 138svh, 56rem); aspect-ratio: 1344 / 976; transform: translateX(-50%); }
+  .hero-word { position: absolute; inset-inline: 0; top: 28.5%; color: #fff; font-size: 19.5cqw; font-weight: 800; line-height: 0; text-align: center; text-transform: uppercase; white-space: nowrap; }
+  /* Only as dark as the white text needs, so the photo keeps its evening light. */
+  .hero-shade { position: absolute; inset: 45% 0 0; background: linear-gradient(to top, rgb(8 26 24 / 0.9), rgb(8 26 24 / 0.72) 45%, transparent); }
+  @container (min-width: 64rem) {
+    .hero-word { top: 27%; }
+    .hero-shade { background: linear-gradient(to top, rgb(8 26 24 / 0.85), transparent 75%), radial-gradient(ellipse 60% 100% at 0 100%, rgb(8 26 24 / 0.75) 40%, transparent); }
+  }
+}
+@supports (animation-timeline: scroll(root)) {
+  @media (prefers-reduced-motion: no-preference) {
+    .hero-word { animation: hero-sink linear both; animation-timeline: scroll(root); animation-range: 0 80svh; }
+  }
+}
+@keyframes hero-sink { to { transform: translateY(1.2em); } }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }

@@ -8,8 +8,9 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getI18n()).t.auth.signUp };
 }
 
-export default async function SignUpPage({ searchParams }: { searchParams: Promise<{ google?: string }> }) {
-  const profile = (await searchParams).google ? await getGoogleSignUp() : null;
+export default async function SignUpPage({ searchParams }: { searchParams: Promise<{ google?: string; building?: string }> }) {
+  const { google, building } = await searchParams;
+  const profile = google ? await getGoogleSignUp() : null;
   // Only what the form shows goes to the browser.
-  return profile ? <SignUpForm google={{ name: profile.name, email: profile.email }} /> : <SignUpForm><GoogleButton /></SignUpForm>;
+  return profile ? <SignUpForm google={{ name: profile.name, email: profile.email }} /> : <SignUpForm registerFirst={building === "1"}><GoogleButton /></SignUpForm>;
 }
