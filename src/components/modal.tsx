@@ -1,6 +1,6 @@
 "use client";
 import { X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ActionResult } from "@/lib/types";
 import { useI18n, useSubmit } from "./providers";
 import { FormError } from "./ui";
@@ -24,6 +24,21 @@ export function Modal({ title, onClose, wide, children }: { title: string; onClo
       setTimeout(() => {
         if (document.activeElement === document.body) (outer?.isConnected ? outer.querySelector("button") : document.querySelector("main"))?.focus();
       }, 300);
+    };
+  }, []);
+  // React has already removed the dialog when it closes, so the same element goes back for a moment to fade out.
+  useLayoutEffect(() => {
+    const dialog = ref.current!;
+    return () => {
+      const { scrollTop } = dialog;
+      queueMicrotask(() => {
+        if (dialog.isConnected || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        dialog.inert = true;
+        dialog.dataset.closing = "";
+        document.body.append(dialog);
+        dialog.scrollTop = scrollTop;
+        setTimeout(() => dialog.remove(), 150);
+      });
     };
   }, []);
 

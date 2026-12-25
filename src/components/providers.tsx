@@ -45,7 +45,7 @@ export function Providers({ locale, children }: { locale: Locale; children: Reac
       {children}
       <div ref={toastRef} popover="manual" role="status" className="pointer-events-none fixed inset-x-0 bottom-6 top-auto m-0 flex w-full max-w-none justify-center border-0 bg-transparent px-4 py-0">
         {message && (
-          <p className="flex items-center gap-2 rounded-lg bg-brand-950 px-4 py-3 text-sm font-medium text-white shadow-lg">
+          <p className="rise flex items-center gap-2 rounded-lg bg-brand-950 px-4 py-3 text-sm font-medium text-white shadow-lg">
             {message.failed ? <CircleAlert size={18} className="shrink-0" aria-hidden /> : <CircleCheck size={18} className="shrink-0" aria-hidden />} {message.text}
             {message.undo && <button type="button" disabled={undoing} onClick={() => runUndo(message.undo!)} className="pointer-events-auto -my-2 -mr-2 min-h-11 rounded-md px-3 font-bold underline underline-offset-4 hover:bg-white/10 focus-visible:outline-white">{t.common.undo}</button>}
           </p>

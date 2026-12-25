@@ -28,6 +28,7 @@
   body { background: var(--color-canvas); color: var(--color-ink); -webkit-font-smoothing: antialiased; }
   button, select, summary { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
+  a, button, select, input, textarea { transition: color 150ms, background-color 150ms, border-color 150ms; }
   :focus-visible { outline: 2px solid var(--color-brand-700); outline-offset: 2px; }
   .on-dark :focus-visible { outline-color: var(--color-dusk); }
   dialog::backdrop { background: rgb(8 26 24 / 0.6); }
@@ -35,8 +36,8 @@
 
 @layer components {
   .container-page { @apply mx-auto w-full max-w-[96rem] px-4 sm:px-6 lg:px-8; }
-  .card { @apply rounded-xl border border-line bg-surface; }
-  .btn, .btn-primary, .btn-secondary, .btn-danger { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:opacity-60; }
+  .card { @apply rounded-xl border border-line bg-surface transition; }
+  .btn, .btn-primary, .btn-secondary, .btn-danger { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition disabled:opacity-60; }
   .btn-primary { @apply bg-dusk text-night hover:bg-[#ffcf8f]; }
   .btn-secondary { @apply border border-line bg-surface hover:bg-canvas; }
   .btn-danger { @apply bg-overdue text-white hover:bg-[#8f2020]; }
@@ -49,8 +50,44 @@
     margin-inline: calc(50% - 50vw); padding-inline: calc(50vw - 50%);
     background-image: linear-gradient(90deg, rgb(8 26 24 / 0.9), rgb(8 26 24 / 0.75) 45%, rgb(8 26 24 / 0.55)), url("../assets/building.webp"); background-position: 50% 42%;
   }
-  .chip { @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold; }
+  .chip { @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold transition-colors duration-300; }
 }
+
+/* Motion. Everything here is switched off by the reduced-motion rules at the end of the file. */
+@layer components {
+  .rise, li.card, .page > :not(.page-band, dialog), .page-band > * { animation: rise 280ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .page > :nth-child(n + 3) { animation-delay: 60ms; }
+  .grow-x { transform-origin: left; animation: grow-x 700ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  .grow-y { transform-origin: bottom; animation: grow-y 600ms cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+  /* A new status brings a new icon, so this plays when the status changes. */
+  .chip svg { animation: pop 300ms ease-out; }
+  .tile { @apply transition; }
+  .row { transition: background-color 150ms, box-shadow 150ms; }
+
+  dialog[open] { animation: pop 200ms cubic-bezier(0.2, 0.7, 0.2, 1); }
+  dialog::backdrop { animation: fade 200ms ease-out; }
+  /* The wide shadow stands in for the backdrop, which only an open dialog has. */
+  dialog[data-closing] { display: block; position: fixed; inset: 0; z-index: 50; box-shadow: 0 0 0 100vmax rgb(8 26 24 / 0.6); animation: fade 150ms ease-in reverse forwards; }
+  dialog[data-closing] dialog { display: none; }
+
+  @media (hover: hover) {
+    .card:hover { border-color: #a9cfc9; box-shadow: 0 4px 16px rgb(11 56 52 / 0.07); }
+    button.tile:hover { border-color: currentColor; box-shadow: 0 3px 8px rgb(11 56 52 / 0.14); }
+    .row:hover { background: var(--color-canvas); box-shadow: -0.5rem 0 var(--color-canvas), 0.5rem 0 var(--color-canvas); }
+    @media (prefers-reduced-motion: no-preference) {
+      li.card:hover, button.tile:hover { translate: 0 -2px; }
+      :is(.btn, .btn-primary, .btn-secondary, .btn-danger):hover:not(:disabled) { translate: 0 -1px; }
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :is(.btn, .btn-primary, .btn-secondary, .btn-danger, button.tile):active:not(:disabled) { translate: 0; scale: 0.98; }
+  }
+}
+@keyframes rise { from { opacity: 0; translate: 0 8px; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; scale: 0.96; } }
+@keyframes grow-x { from { scale: 0 1; } }
+@keyframes grow-y { from { scale: 1 0; } }
 
 @layer components {
   /* Home page and sign-in photo. The stage keeps the photo's own shape, so the word stays lined up with the roof on every screen. */
@@ -72,5 +109,5 @@
 @keyframes hero-sink { to { transform: translateY(1.2em); } }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; }
+  *, *::before, *::after, ::backdrop { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-delay: 0s !important; }
 }

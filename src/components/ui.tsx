@@ -22,7 +22,7 @@ const ISSUE = {
 
 export function IssueChip({ status, t }: { status: IssueStatus; t: Dict }) {
   const [style, Icon] = ISSUE[status];
-  return <span className={`chip ${style}`}><Icon size={14} aria-hidden />{t.issueStatus[status]}</span>;
+  return <span className={`chip ${style}`}><Icon key={status} size={14} aria-hidden />{t.issueStatus[status]}</span>;
 }
 
 const SUGGESTION = {

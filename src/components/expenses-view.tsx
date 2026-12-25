@@ -51,7 +51,7 @@ export function ExpensesView({ expenses, canEdit, today }: { expenses: ExpenseVi
           <p className="flex justify-between border-b border-line px-5 py-3.5 text-sm"><span className="text-muted">{t.expenses.total}</span><span className="font-bold tabular-nums">{formatMoney(total(shown))}</span></p>
           {shown.length === 0 && <p className="p-10 text-center text-sm text-muted">{t.expenses.empty}</p>}
           <ul className="divide-y divide-line">{shown.map((e) => (
-            <li key={e.id} className="px-5 py-4">
+            <li key={e.id} className="px-5 py-4 transition-colors hover:bg-brand-50/50">
               <div className="flex items-start justify-between gap-4">
                 <div className="min-w-0">
                   <h2 className="text-sm font-semibold">{e.title}</h2>
@@ -79,7 +79,7 @@ export function ExpensesView({ expenses, canEdit, today }: { expenses: ExpenseVi
             <dl className="grid gap-3.5">{breakdown.map((b) => (
               <div key={b.category}>
                 <div className="mb-1.5 flex justify-between gap-3 text-sm"><dt>{t.expenseCategory[b.category]}</dt><dd className="font-semibold tabular-nums">{formatMoney(b.amount)}</dd></div>
-                <div className="h-2 rounded-r bg-brand-500" style={{ width: `${Math.max(1, (b.amount / breakdown[0].amount) * 100)}%` }} aria-hidden />
+                <div className="grow-x h-2 rounded-r bg-brand-500 transition-[width] duration-300" style={{ width: `${Math.max(1, (b.amount / breakdown[0].amount) * 100)}%` }} aria-hidden />
               </div>
             ))}</dl>
           </section>

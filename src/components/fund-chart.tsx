@@ -39,7 +39,7 @@ export function FundChart({ months }: { months: MonthTotals[] }) {
             <th className="py-2 text-right font-medium">{t.dashboard.expense}</th>
           </tr></thead>
           <tbody>{months.map((m) => (
-            <tr key={m.period} className="border-t border-line tabular-nums">
+            <tr key={m.period} className="border-t border-line tabular-nums transition-colors hover:bg-brand-50/50">
               <td className="py-2">{formatPeriod(m.period, t)}</td>
               <td className="py-2 text-right">{formatMoney(m.income)}</td>
               <td className="py-2 text-right">{formatMoney(m.expense)}</td>
@@ -68,8 +68,8 @@ export function FundChart({ months }: { months: MonthTotals[] }) {
                   className="relative flex-1 rounded-md"
                 >
                   <div className={`flex items-end justify-center gap-0.5 rounded-t-md ${active === i ? "bg-brand-950/5" : ""}`} style={{ height: HEIGHT }}>
-                    <span className="w-full max-w-5 rounded-t bg-brand-500" style={{ height: (m.income / top) * HEIGHT }} />
-                    <span className="w-full max-w-5 rounded-t bg-expense" style={{ height: (m.expense / top) * HEIGHT }} />
+                    <span className="grow-y w-full max-w-5 rounded-t bg-brand-500" style={{ height: (m.income / top) * HEIGHT }} />
+                    <span className="grow-y w-full max-w-5 rounded-t bg-expense" style={{ height: (m.expense / top) * HEIGHT }} />
                   </div>
                   <p className="pt-2 text-center text-xs text-muted">{t.monthsShort[Number(m.period.slice(5)) - 1]}</p>
                   {active === i && (

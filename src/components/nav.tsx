@@ -87,7 +87,7 @@ export function AppShell({ name, role, apartmentNumber, building, address, child
           </button>
         </div>
         {open && (
-          <div id="site-menu" className="border-t border-white/20 xl:hidden">
+          <div id="site-menu" className="rise border-t border-white/20 xl:hidden">
             <div className="container-page grid gap-3 py-4">
               <nav className="grid gap-1">{links}</nav>
               <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/20 pt-4">{account}<LocaleSwitch />{signOutButton}</div>
@@ -95,7 +95,7 @@ export function AppShell({ name, role, apartmentNumber, building, address, child
           </div>
         )}
       </header>
-      <main tabIndex={-1} className="container-page flex-1 pb-6 outline-none lg:pb-8">{children}</main>
+      <main tabIndex={-1} className="page container-page flex-1 pb-6 outline-none lg:pb-8">{children}</main>
       <footer className="border-t border-line bg-surface">
         <p className="container-page py-5 text-xs text-muted"><span className="font-semibold text-ink">{building}</span>, {address}</p>
       </footer>

@@ -54,11 +54,11 @@ export function ApartmentsView({ apartments, isChair, fee, dueDay, inviteCode, b
                 <div className="grid flex-1 grid-cols-3 gap-2">
                   {apartments.filter((a) => a.floor === floor).map((a) => {
                     const [style, Icon] = WINDOW[a.status];
-                    const className = `flex min-h-11 items-center justify-between gap-1 rounded-md border px-2.5 text-sm font-bold tabular-nums ${style} ${a.isMine ? "ring-2 ring-brand-700 ring-offset-1" : ""} ${filter && a.status !== filter ? "opacity-25" : ""}`;
+                    const className = `tile flex min-h-11 items-center justify-between gap-1 rounded-md border px-2.5 text-sm font-bold tabular-nums ${style} ${a.isMine ? "ring-2 ring-brand-700 ring-offset-1" : ""} ${filter && a.status !== filter ? "opacity-25" : ""}`;
                     const label = `${t.common.apartment(a.number)}: ${t.paymentStatus[a.status]}${a.isMine ? ` (${t.my.title})` : ""}`;
                     const content = <><span className="flex items-center gap-1">{a.number}{a.isMine && <House size={13} aria-hidden />}</span><Icon size={16} aria-hidden /></>;
                     return isChair
-                      ? <button key={a.id} type="button" aria-label={label} title={label} onClick={() => setSelectedId(a.id)} className={`${className} hover:brightness-95`}>{content}</button>
+                      ? <button key={a.id} type="button" aria-label={label} title={label} onClick={() => setSelectedId(a.id)} className={className}>{content}</button>
                       : <div key={a.id} role="img" aria-label={label} title={label} className={className}>{content}</div>;
                   })}
                 </div>
