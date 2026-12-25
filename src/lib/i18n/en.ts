@@ -30,6 +30,7 @@ export const en: Dict = {
     registerHint: "You become the chairperson and get a code to share with residents.", buildingName: "Building name", address: "Address", floors: "Floors",
     apartmentCount: "Number of apartments", monthlyFee: "Monthly fee (₾)", dueDay: "Pay by day of month", openingBalance: "Money in the fund now (₾)", myApartmentNumber: "Your apartment number",
     bankRecipient: "Bank account recipient", iban: "IBAN", bankHint: "Residents see this when they need to pay. Fill in both fields or neither.",
+    or: "or", google: "Continue with Google", googleAs: "Google account:", googleNext: "Choose your building to finish.", usePassword: "Use email and password instead",
     point1: "Fund balance and every expense, with any attached receipts", point2: "Payment status for each apartment", point3: "Issues with photos and live status",
   },
   dashboard: {
@@ -90,6 +91,8 @@ export const en: Dict = {
     imageTooLarge: "The photo is too large.", imageType: "Choose a JPG, PNG or WebP photo.", amount: "Enter an amount from 0.01 to 1,000,000 ₾.",
     date: "The date is invalid or in the future.", alreadyPaid: "This month is already paid. Refresh the page.", notFound: "Record not found. Refresh the page.",
     noMonths: "Select at least one month.", pendingApproval: "Your account is waiting for the chairperson's approval.",
+    googleFailed: "Google sign-in didn't work. Please try again.", googleEmailTaken: "This email already has an account. Sign in with your password.",
+    googleExpired: "Too much time has passed. Continue with Google again.",
     tooManyAttempts: "Too many wrong passwords. Try again in 15 minutes.", undoExpired: "It's too late to undo this. Choose the status again.", pageTitle: "The page could not be loaded", retry: "Try again",
   },
   months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],

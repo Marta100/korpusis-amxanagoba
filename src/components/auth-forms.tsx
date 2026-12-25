@@ -8,7 +8,7 @@ import { Field, FormError } from "./ui";
 // Full page load so no cached page from a previous user is reused.
 const enter = () => window.location.assign("/dashboard");
 
-export function SignInForm() {
+export function SignInForm({ googleError, children }: { googleError?: string; children?: React.ReactNode }) {
   const { t } = useI18n();
   const { submit, pending, error } = useSubmit(signIn, enter);
   return (
@@ -17,15 +17,17 @@ export function SignInForm() {
       <form onSubmit={(e) => { e.preventDefault(); submit(new FormData(e.currentTarget)); }} className="mt-6 grid gap-4">
         <Field label={t.auth.email}><input className="input" type="email" name="email" autoComplete="email" required /></Field>
         <Field label={t.auth.password}><input className="input" type="password" name="password" autoComplete="current-password" required /></Field>
-        <FormError message={error} />
+        <FormError message={error ?? googleError} />
         <button className="btn-primary" disabled={pending}>{t.auth.signIn}</button>
       </form>
+      {children}
       <p className="mt-6 text-sm text-muted">{t.auth.noAccount} <Link href="/signup" className="font-semibold text-brand-700 underline underline-offset-4">{t.auth.signUp}</Link></p>
     </>
   );
 }
 
-export function SignUpForm() {
+/** With `google`, the email is already proven, so the form asks only for the building and apartment. */
+export function SignUpForm({ google, children }: { google?: { name: string; email: string }; children?: React.ReactNode }) {
   const { t } = useI18n();
   const [registering, setRegistering] = useState(false);
   const [done, setDone] = useState(false);
@@ -46,6 +48,11 @@ export function SignUpForm() {
   return (
     <>
       <h1 className="text-2xl font-bold">{t.auth.signUpTitle}</h1>
+      {google && (
+        <p className="mt-4 rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-800">
+          {t.auth.googleAs} <strong className="break-all">{google.email}</strong>. {t.auth.googleNext} <a href="/signup" className="underline underline-offset-4">{t.auth.usePassword}</a>
+        </p>
+      )}
       <div role="group" aria-label={t.auth.signUpTitle} className="mt-6 grid grid-cols-2 gap-2">
         {[false, true].map((value) => (
           <button key={String(value)} type="button" aria-pressed={registering === value} onClick={() => setRegistering(value)}
@@ -77,12 +84,17 @@ export function SignUpForm() {
             <Field label={t.auth.apartmentNumber}><input {...number} name="apartmentNumber" /></Field>
           </div>
         )}
-        <Field label={t.auth.name}><input className="input" name="name" autoComplete="name" required minLength={2} maxLength={80} /></Field>
-        <Field label={t.auth.email}><input className="input" type="email" name="email" autoComplete="email" required /></Field>
-        <Field label={t.auth.password} hint={t.auth.passwordHint}><input className="input" type="password" name="password" autoComplete="new-password" required minLength={8} /></Field>
+        <Field label={t.auth.name}><input className="input" name="name" autoComplete="name" defaultValue={google?.name} required minLength={2} maxLength={80} /></Field>
+        {google ? <input type="hidden" name="google" value="1" /> : (
+          <>
+            <Field label={t.auth.email}><input className="input" type="email" name="email" autoComplete="email" required /></Field>
+            <Field label={t.auth.password} hint={t.auth.passwordHint}><input className="input" type="password" name="password" autoComplete="new-password" required minLength={8} /></Field>
+          </>
+        )}
         <FormError message={error} />
         <button className="btn-primary" disabled={pending}>{registering ? t.auth.registerBuilding : t.auth.signUp}</button>
       </form>
+      {children}
       <p className="mt-6 text-sm text-muted">{t.auth.haveAccount} <Link href="/login" className="font-semibold text-brand-700 underline underline-offset-4">{t.auth.signIn}</Link></p>
     </>
   );

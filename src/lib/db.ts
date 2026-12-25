@@ -35,6 +35,7 @@ async function openDatabase(): Promise<Db> {
 async function ensureIndexes(db: Db) {
   await Promise.all([
     db.collection("users").createIndex({ email: 1 }, { unique: true }),
+    db.collection("users").createIndex({ "identities.providerId": 1 }),
     db.collection("buildings").createIndex({ inviteCode: 1 }, { unique: true }),
     db.collection("apartments").createIndex({ buildingId: 1, number: 1 }, { unique: true }),
     // Guarantees that one apartment cannot pay for the same month twice.

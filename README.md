@@ -38,11 +38,16 @@ copy `.env.example` to `.env.local` and fill in `MONGODB_URI` and `JWT_SECRET`.
 - The fund balance is always calculated: opening balance + payments − expenses.
 - Money is stored in tetri as whole numbers. Photos are shrunk in the browser and stored in MongoDB.
 
-### Adding Google sign-in
+### Google sign-in
 
-Sign-in methods live in `src/lib/auth/providers/`. Add `google.ts` implementing `AuthProvider`, plus a callback
-route that verifies Google's response, finds or creates the user through `identities`, and calls
-`createSession(user._id)`. New Google users still need a step for the building code and apartment number.
+1. In Google Cloud Console, open **Google Auth Platform**, fill in the branding and choose the **External** audience.
+2. Create a client of type **Web application** with these authorized redirect URIs:
+   `http://localhost:3000/api/auth/google/callback` and `https://<your site>/api/auth/google/callback`.
+3. Put its ID and secret in `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (`.env.local`, and Vercel for the live site).
+4. Publish the app under **Audience**; until then only the test users listed there can sign in.
+
+New Google users still choose a building and apartment, and residents still wait for approval. An email that already has
+a password account is not linked to Google: password sign-ups do not prove who owns the address.
 
 ## Not included yet
 

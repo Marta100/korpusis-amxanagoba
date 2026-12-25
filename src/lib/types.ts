@@ -60,7 +60,7 @@ export interface UserDoc {
   name: LocalizedText;
   email: string;
   role: Role;
-  /** Sign-in methods linked to this user. Google will add { provider: "google", providerId: sub }. */
+  /** Sign-in methods linked to this user. Google users have { provider: "google", providerId: sub } and no password. */
   identities: { provider: string; providerId: string }[];
   passwordHash?: string;
   /** Set at sign-up; the account cannot sign in until the chairperson approves it. */

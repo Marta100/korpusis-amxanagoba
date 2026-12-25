@@ -4,8 +4,7 @@ export type AuthResult = { ok: true; user: UserDoc } | { ok: false; error: strin
 
 /**
  * A provider proves who someone is and returns the matching user; it never touches cookies.
- * To add Google: verify the OAuth callback, find the user by
- * identities { provider: "google", providerId: sub }, then call createSession(user._id).
+ * Google signs in through its own callback route instead (see google.ts).
  */
 export interface AuthProvider<Input> {
   id: string;

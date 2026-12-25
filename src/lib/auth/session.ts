@@ -4,7 +4,8 @@ import { redirect } from "next/navigation";
 import { cache } from "react";
 import { collections } from "../db";
 import type { UserDoc } from "../types";
-import { SESSION_COOKIE, SESSION_SECONDS, signToken, verifyToken } from "./token";
+import type { GoogleProfile } from "./google";
+import { GOOGLE_SIGN_UP_SECONDS, SESSION_COOKIE, SESSION_SECONDS, signGoogleSignUp, signToken, verifyGoogleSignUp, verifyToken } from "./token";
 
 /** Every sign-in method ends here. */
 export async function createSession(userId: string) {
@@ -19,6 +20,22 @@ export async function createSession(userId: string) {
 
 export async function destroySession() {
   (await cookies()).delete(SESSION_COOKIE);
+}
+
+const GOOGLE_SIGN_UP = { name: "korpusi_google_signup", path: "/signup" };
+
+/** Remembers a new Google user while they choose their building. */
+export async function saveGoogleSignUp(profile: GoogleProfile) {
+  (await cookies()).set({
+    ...GOOGLE_SIGN_UP, value: await signGoogleSignUp(profile),
+    httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", maxAge: GOOGLE_SIGN_UP_SECONDS,
+  });
+}
+
+export const getGoogleSignUp = async () => verifyGoogleSignUp((await cookies()).get(GOOGLE_SIGN_UP.name)?.value);
+
+export async function clearGoogleSignUp() {
+  (await cookies()).delete(GOOGLE_SIGN_UP);
 }
 
 /** Cached per request, so layouts and pages can all call it. */

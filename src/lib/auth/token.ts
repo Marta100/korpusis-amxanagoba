@@ -1,8 +1,10 @@
 import { jwtVerify, SignJWT } from "jose";
+import type { GoogleProfile } from "./google";
 
 // Only signing and verifying live here (no database), so proxy.ts can use it too.
 export const SESSION_COOKIE = "korpusi_session";
 export const SESSION_SECONDS = 60 * 60 * 24 * 7;
+export const GOOGLE_SIGN_UP_SECONDS = 60 * 30;
 
 function secret(): Uint8Array {
   const value = process.env.JWT_SECRET;
@@ -20,6 +22,29 @@ export function signToken(userId: string): Promise<string> {
     .setIssuedAt()
     .setExpirationTime(`${SESSION_SECONDS}s`)
     .sign(secret());
+}
+
+/**
+ * Carries a new Google user's verified details to the sign-up form. It has no subject, so it never works as a session,
+ * and its audience keeps a session token from working here.
+ */
+export function signGoogleSignUp(profile: GoogleProfile): Promise<string> {
+  return new SignJWT({ ...profile })
+    .setProtectedHeader({ alg: "HS256" })
+    .setAudience("google-sign-up")
+    .setExpirationTime(`${GOOGLE_SIGN_UP_SECONDS}s`)
+    .sign(secret());
+}
+
+export async function verifyGoogleSignUp(token: string | undefined): Promise<GoogleProfile | null> {
+  if (!token) return null;
+  const key = secret();
+  try {
+    const { payload } = await jwtVerify<GoogleProfile>(token, key, { algorithms: ["HS256"], audience: "google-sign-up" });
+    return { googleId: payload.googleId, email: payload.email, name: payload.name };
+  } catch {
+    return null;
+  }
 }
 
 export async function verifyToken(token: string | undefined): Promise<string | null> {

@@ -29,7 +29,9 @@ export const credentialsProvider: AuthProvider<{ email: string; password: string
   },
 };
 
-interface Account { name: string; email: string; password: string; apartmentNumber: number }
+/** How the new user will sign in: a password, or a Google account that Google has already verified. */
+export type Login = { email: string; password: string } | { email: string; googleId: string };
+type Account = { name: string; apartmentNumber: number } & Login;
 
 /**
  * Creates a resident who waits for the chairperson's approval: anyone with the building code could otherwise
@@ -68,13 +70,16 @@ export async function registerBuilding(
 }
 
 async function addUser(
-  { name, email, password, apartmentNumber }: Account, buildingId: string, apartmentId: string, access: Pick<UserDoc, "role" | "pending">,
+  account: Account, buildingId: string, apartmentId: string, access: Pick<UserDoc, "role" | "pending">,
 ): Promise<AuthResult> {
   const { users } = await collections();
+  const { name, email, apartmentNumber } = account;
   const user: UserDoc = {
     _id: randomUUID(), buildingId, apartmentId, apartmentNumber, name, email, ...access,
-    identities: [{ provider: "credentials", providerId: email }],
-    passwordHash: await hash(password, COST), createdAt: new Date(),
+    ...("googleId" in account
+      ? { identities: [{ provider: "google", providerId: account.googleId }] }
+      : { identities: [{ provider: "credentials", providerId: email }], passwordHash: await hash(account.password, COST) }),
+    createdAt: new Date(),
   };
   try {
     await users.insertOne(user);
