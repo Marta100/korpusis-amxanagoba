@@ -1,8 +1,9 @@
 "use server";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { z } from "zod";
 import * as credentials from "@/lib/auth/providers/credentials";
 import type { AuthResult } from "@/lib/auth/providers/types";
+import { isRateLimited } from "@/lib/auth/rate-limit";
 import { clearGoogleSignUp, createSession, destroySession, getGoogleSignUp } from "@/lib/auth/session";
 import { collections } from "@/lib/db";
 import { LOCALE_COOKIE } from "@/lib/i18n";
@@ -43,12 +44,14 @@ async function finish(result: AuthResult): Promise<ActionResult> {
 }
 
 export async function signIn(form: FormData): Promise<ActionResult> {
+  if (isRateLimited(await headers())) return { ok: false, error: "rateLimited" };
   const input = z.object({ email, password: z.string().min(1).max(200) }).safeParse(Object.fromEntries(form));
   if (!input.success) return { ok: false, error: "badCredentials" };
   return finish(await credentials.credentialsProvider.authenticate(input.data));
 }
 
 export async function signUp(form: FormData): Promise<ActionResult> {
+  if (isRateLimited(await headers())) return { ok: false, error: "rateLimited" };
   const input = account.extend({ inviteCode: z.string().trim().min(1).max(40) }).safeParse(Object.fromEntries(form));
   if (!input.success) return { ok: false, error: "invalid" };
   const who = await readLogin(form);
@@ -61,6 +64,7 @@ export async function signUp(form: FormData): Promise<ActionResult> {
 }
 
 export async function registerBuilding(form: FormData): Promise<ActionResult> {
+  if (isRateLimited(await headers())) return { ok: false, error: "rateLimited" };
   const input = newBuilding.safeParse(Object.fromEntries(form));
   if (!input.success) return { ok: false, error: "invalid" };
   const who = await readLogin(form);

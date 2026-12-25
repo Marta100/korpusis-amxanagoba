@@ -93,6 +93,7 @@ export const en: Dict = {
     noMonths: "Select at least one month.", pendingApproval: "Your account is waiting for the chairperson's approval.",
     googleFailed: "Google sign-in didn't work. Please try again.", googleEmailTaken: "This email already has an account. Sign in with your password.",
     googleExpired: "Too much time has passed. Continue with Google again.",
+    rateLimited: "Too many attempts. Try again in 15 minutes.",
     tooManyAttempts: "Too many wrong passwords. Try again in 15 minutes.", undoExpired: "It's too late to undo this. Choose the status again.", pageTitle: "The page could not be loaded", retry: "Try again",
   },
   months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],

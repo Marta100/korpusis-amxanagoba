@@ -10,6 +10,6 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
   const { error } = await searchParams;
   const { errors } = (await getI18n()).t;
-  const known = error === "googleFailed" || error === "googleEmailTaken" || error === "pendingApproval";
+  const known = error === "googleFailed" || error === "googleEmailTaken" || error === "pendingApproval" || error === "rateLimited";
   return <SignInForm googleError={known ? errors[error] : undefined}><GoogleButton /></SignInForm>;
 }
