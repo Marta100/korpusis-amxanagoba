@@ -23,7 +23,7 @@ export const en: Dict = {
   },
   auth: {
     signIn: "Sign in", signUp: "Sign up", signInTitle: "Sign in to your building", signUpTitle: "Create your account",
-    email: "Email", password: "Password", passwordHint: "At least 8 characters", name: "Full name", inviteCode: "Building code",
+    email: "Email", password: "Password", showPassword: "Show password", hidePassword: "Hide password", passwordHint: "At least 8 characters", name: "Full name", inviteCode: "Building code",
     inviteHint: "Your chairperson can give you this code.", apartmentNumber: "Apartment number",
     noAccount: "No account yet?", haveAccount: "Already have an account?",
     signedUp: "Account created. The chairperson needs to approve it before you can sign in.", joinBuilding: "Join a building", registerBuilding: "Register a building", joinHint: "Your building is already here and you have its code.",

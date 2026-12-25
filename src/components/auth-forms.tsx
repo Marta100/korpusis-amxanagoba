@@ -1,12 +1,35 @@
 "use client";
+import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
-import { useState } from "react";
+import { useId, useState } from "react";
 import { registerBuilding, signIn, signUp } from "@/actions/auth";
 import { useI18n, useSubmit } from "./providers";
 import { Field, FormError } from "./ui";
 
 // Full page load so no cached page from a previous user is reused.
 const enter = () => window.location.assign("/dashboard");
+
+/** Not a `Field`: inside its label, the button's name would be read as part of the input's name. */
+function PasswordField({ hint, ...input }: { hint?: string } & React.ComponentProps<"input">) {
+  const { t } = useI18n();
+  const id = useId();
+  const [shown, setShown] = useState(false);
+  const Icon = shown ? EyeOff : Eye;
+  return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium">{t.auth.password}</label>
+      <div className="relative">
+        <input {...input} id={id} name="password" type={shown ? "text" : "password"} className="input pr-12" required
+          autoCapitalize="none" spellCheck={false} aria-describedby={hint && `${id}-hint`} />
+        <button type="button" aria-label={shown ? t.auth.hidePassword : t.auth.showPassword} onClick={() => setShown(!shown)}
+          className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-lg text-muted hover:text-ink">
+          <Icon size={18} aria-hidden />
+        </button>
+      </div>
+      {hint && <p id={`${id}-hint`} className="mt-1 text-xs text-muted">{hint}</p>}
+    </div>
+  );
+}
 
 export function SignInForm({ googleError, children }: { googleError?: string; children?: React.ReactNode }) {
   const { t } = useI18n();
@@ -16,7 +39,7 @@ export function SignInForm({ googleError, children }: { googleError?: string; ch
       <h1 className="text-2xl font-bold">{t.auth.signInTitle}</h1>
       <form onSubmit={(e) => { e.preventDefault(); submit(new FormData(e.currentTarget)); }} className="mt-6 grid gap-4">
         <Field label={t.auth.email}><input className="input" type="email" name="email" autoComplete="email" required /></Field>
-        <Field label={t.auth.password}><input className="input" type="password" name="password" autoComplete="current-password" required /></Field>
+        <PasswordField autoComplete="current-password" />
         <FormError message={error ?? googleError} />
         <button className="btn-primary" disabled={pending}>{t.auth.signIn}</button>
       </form>
@@ -88,7 +111,7 @@ export function SignUpForm({ google, children }: { google?: { name: string; emai
         {google ? <input type="hidden" name="google" value="1" /> : (
           <>
             <Field label={t.auth.email}><input className="input" type="email" name="email" autoComplete="email" required /></Field>
-            <Field label={t.auth.password} hint={t.auth.passwordHint}><input className="input" type="password" name="password" autoComplete="new-password" required minLength={8} /></Field>
+            <PasswordField autoComplete="new-password" minLength={8} hint={t.auth.passwordHint} />
           </>
         )}
         <FormError message={error} />

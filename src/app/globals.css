@@ -38,6 +38,8 @@
   .btn-secondary { @apply border border-line bg-surface hover:bg-canvas; }
   .btn-danger { @apply bg-overdue text-white hover:bg-[#8f2020]; }
   .input { @apply block min-h-10 w-full rounded-lg border border-[#b9c8c5] bg-surface px-3 py-2 text-base sm:text-sm; }
+  /* Edge adds its own reveal button; ours works in every browser. */
+  .input::-ms-reveal { display: none; }
   .chip { @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold; }
 }
 

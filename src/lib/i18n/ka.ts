@@ -21,7 +21,7 @@ export const ka = {
   },
   auth: {
     signIn: "შესვლა", signUp: "რეგისტრაცია", signInTitle: "შედით თქვენს კორპუსში", signUpTitle: "შექმენით ანგარიში",
-    email: "ელფოსტა", password: "პაროლი", passwordHint: "მინიმუმ 8 სიმბოლო", name: "სახელი და გვარი", inviteCode: "კორპუსის კოდი",
+    email: "ელფოსტა", password: "პაროლი", showPassword: "პაროლის ჩვენება", hidePassword: "პაროლის დამალვა", passwordHint: "მინიმუმ 8 სიმბოლო", name: "სახელი და გვარი", inviteCode: "კორპუსის კოდი",
     inviteHint: "კოდს თავმჯდომარე მოგცემთ.", apartmentNumber: "ბინის ნომერი",
     noAccount: "არ გაქვთ ანგარიში?", haveAccount: "უკვე გაქვთ ანგარიში?",
     signedUp: "ანგარიში შეიქმნა. შესვლამდე თავმჯდომარემ უნდა დაადასტუროს.", joinBuilding: "კორპუსში გაწევრება", registerBuilding: "კორპუსის რეგისტრაცია", joinHint: "თქვენი კორპუსი უკვე დარეგისტრირებულია და მისი კოდი გაქვთ.",
