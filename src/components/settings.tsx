@@ -1,8 +1,11 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { deactivateResident, reactivateResident } from "@/actions/auth";
 import { saveBuilding } from "@/actions/building";
 import type { ResidentAccount } from "@/lib/data";
+import { formatMoney } from "@/lib/i18n";
+import { serviceFee } from "@/lib/service";
 import { moneyInput, numberInput } from "./auth-forms";
 import { DeleteDialog } from "./modal";
 import type { BankAccount } from "./my-apartment";
@@ -32,6 +35,22 @@ export function BuildingForm({ name, address, monthlyFee, dueDay, openingBalance
         <FormError message={error} />
         <button className="btn-primary justify-self-end" disabled={pending}>{pending ? t.common.saving : t.common.save}</button>
       </form>
+    </section>
+  );
+}
+
+/** Only a price list: the site does not take the payment or know whether it was made. */
+export function ServiceFee({ apartments }: { apartments: number }) {
+  const { t } = useI18n();
+  const fee = serviceFee(apartments);
+  return (
+    <section className="card p-5 sm:p-6">
+      <h2 className="font-bold">{t.service.title}</h2>
+      <p className="mt-0.5 text-xs text-muted">{t.service.apartments(apartments)}</p>
+      <dl className="mt-3 divide-y divide-line text-sm">{([[t.service.month, 1], [t.service.halfYear, 6], [t.service.year, 12]] as const).map(([label, months]) => (
+        <div key={months} className="flex justify-between gap-3 py-2.5"><dt>{label}</dt><dd className="font-semibold tabular-nums">{formatMoney(fee * months)}</dd></div>
+      ))}</dl>
+      <p className="mt-2 text-xs text-muted">{t.service.record} <Link href="/expenses" className="font-semibold text-brand-700 underline underline-offset-4">{t.expenses.title}</Link></p>
     </section>
   );
 }

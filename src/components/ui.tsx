@@ -1,6 +1,7 @@
 import { CalendarCheck, CircleAlert, CircleCheck, CircleDot, CircleX, Clock, LoaderCircle } from "lucide-react";
 import type { AuthorView } from "@/lib/data";
-import type { Dict } from "@/lib/i18n";
+import { formatMoney, type Dict } from "@/lib/i18n";
+import { CONTACT_EMAIL, serviceFee, SMALL_BUILDING } from "@/lib/service";
 import type { IssueStatus, PaymentStatus, Priority, SuggestionStatus } from "@/lib/types";
 
 const PAYMENT = {
@@ -67,6 +68,19 @@ export function PageHeader({ title, sub, children }: { title: string; sub?: stri
       </div>
       {children}
     </header>
+  );
+}
+
+export function Contact({ t }: { t: Dict }) {
+  return <span>{t.contact} <a href={`mailto:${CONTACT_EMAIL}`} className="inline-block font-semibold underline underline-offset-4">{CONTACT_EMAIL}</a></span>;
+}
+
+export function ServicePrices({ t }: { t: Dict }) {
+  return (
+    <ul className="grid gap-1">
+      <li>{t.service.upTo(SMALL_BUILDING)}: <strong>{t.service.perMonth(formatMoney(serviceFee(SMALL_BUILDING)))}</strong></li>
+      <li>{t.service.over(SMALL_BUILDING)}: <strong>{t.service.perMonth(formatMoney(serviceFee(SMALL_BUILDING + 1)))}</strong></li>
+    </ul>
   );
 }
 

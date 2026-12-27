@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { getBilling } from "../src/lib/billing";
 import { firstBilledMonth, newApartments, newInviteCode } from "../src/lib/building";
+import { serviceFee } from "../src/lib/service";
 
 test("a new building's apartments fill every floor evenly", () => {
   assert.deepEqual(newApartments("b", 6, 3).map((a) => [a.number, a.floor]), [[1, 1], [2, 1], [3, 2], [4, 2], [5, 3], [6, 3]]);
@@ -20,4 +21,8 @@ test("nobody is overdue on the day a building is registered", () => {
 
 test("building codes are 8 easy-to-read characters", () => {
   assert.match(newInviteCode(), /^[2-9A-HJKMNP-Z]{8}$/);
+});
+
+test("a building of 100 apartments still pays the smaller service fee", () => {
+  assert.deepEqual([1, 100, 101].map(serviceFee), [1000, 1000, 1500]);
 });

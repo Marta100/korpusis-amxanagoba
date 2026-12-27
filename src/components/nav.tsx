@@ -6,6 +6,7 @@ import { useState } from "react";
 import { setLocale, signOut } from "@/actions/auth";
 import type { Role } from "@/lib/types";
 import { useI18n, useSubmit } from "./providers";
+import { Contact } from "./ui";
 
 const ITEMS = [
   ["dashboard", "/dashboard", LayoutDashboard],
@@ -102,7 +103,7 @@ export function AppShell({ name, role, apartmentNumber, building, address, child
       </header>
       <main tabIndex={-1} className="page container-page flex-1 pb-6 outline-none lg:pb-8">{children}</main>
       <footer className="border-t border-line bg-surface">
-        <p className="container-page py-5 text-xs text-muted"><span className="font-semibold text-ink">{building}</span>, {address}</p>
+        <div className="container-page flex flex-wrap justify-between gap-x-8 gap-y-2 py-5 text-xs text-muted"><p><span className="font-semibold text-ink">{building}</span>, {address}</p><Contact t={t} /></div>
       </footer>
     </div>
   );

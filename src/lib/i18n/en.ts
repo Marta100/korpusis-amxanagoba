@@ -44,6 +44,13 @@ export const en: Dict = {
     approved: "Account approved", rejected: "Sign-up rejected", rejectTitle: "Reject this sign-up?",
     rejectText: (name, apartment) => `${name} (${apartment}) will be removed. They can sign up again later.`,
   },
+  contact: "A problem with the site? Write to us:",
+  service: {
+    title: "Fee for using the site", upTo: (n) => `Up to ${n} apartments`, over: (n) => `More than ${n} apartments`, perMonth: (fee) => `${fee} a month`,
+    how: "The chairperson pays it from the shared fund: every month, or at once for 6 months or a year.",
+    apartments: (n) => `Apartments in your building: ${n}. Paid from the shared fund in one of these ways:`, month: "Every month", halfYear: "At once for 6 months", year: "At once for a year",
+    record: "After paying, add it to the expenses so the fund balance stays right:",
+  },
   settings: {
     title: "Building settings", sub: "Change the details you entered at registration and manage residents' accounts", building: "Building details", saved: "Changes saved",
     feeHint: "A new fee or payment day applies to every unpaid month, including past ones. Recorded payments don't change.",

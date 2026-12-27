@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
-import { BuildingForm, Residents } from "@/components/settings";
+import { BuildingForm, Residents, ServiceFee } from "@/components/settings";
 import { PageHeader } from "@/components/ui";
 import { requireUser } from "@/lib/auth/session";
-import { getBuilding, getResidents } from "@/lib/data";
+import { getApartments, getBuilding, getResidents } from "@/lib/data";
 import { pick } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
 
@@ -15,7 +15,7 @@ export default async function SettingsPage() {
   const user = await requireUser();
   if (user.role !== "chairperson") redirect("/dashboard");
   const { locale, t } = await getI18n();
-  const [building, residents] = await Promise.all([getBuilding(user), getResidents(user, locale)]);
+  const [building, residents, apartments] = await Promise.all([getBuilding(user), getResidents(user, locale), getApartments(user, locale)]);
   return (
     <>
       <PageHeader title={t.settings.title} sub={t.settings.sub} />
@@ -25,7 +25,10 @@ export default async function SettingsPage() {
           dueDay={building.dueDay} openingBalance={building.openingBalance}
           bankAccount={building.bankAccount && { ...building.bankAccount, recipient: pick(building.bankAccount.recipient, locale) }}
         />
-        <Residents residents={residents} inviteCode={building.inviteCode} />
+        <div className="grid min-w-0 gap-5">
+          <Residents residents={residents} inviteCode={building.inviteCode} />
+          <ServiceFee apartments={apartments.length} />
+        </div>
       </div>
     </>
   );

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useId, useState } from "react";
 import { registerBuilding, signIn, signUp } from "@/actions/auth";
 import { useI18n, useSubmit } from "./providers";
-import { Field, FormError } from "./ui";
+import { Field, FormError, ServicePrices } from "./ui";
 
 export const numberInput = { className: "input", type: "number", inputMode: "numeric", min: 1, required: true } as const;
 export const moneyInput = { className: "input", inputMode: "decimal", pattern: "\\d{1,7}([.,]\\d{1,2})?", required: true } as const;
@@ -86,6 +86,13 @@ export function SignUpForm({ google, registerFirst = false, children }: { google
         ))}
       </div>
       <p className="mt-2 text-xs text-muted">{registering ? t.auth.registerHint : t.auth.joinHint}</p>
+      {registering && (
+        <div className="mt-4 rounded-lg bg-brand-50 px-4 py-3 text-sm text-brand-800">
+          <p className="mb-1 font-semibold">{t.service.title}</p>
+          <ServicePrices t={t} />
+          <p className="mt-2 text-xs">{t.service.how}</p>
+        </div>
+      )}
       <form onSubmit={(e) => { e.preventDefault(); submit(new FormData(e.currentTarget)); }} className="mt-6 grid gap-4">
         {registering ? (
           <>
