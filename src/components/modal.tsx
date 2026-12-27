@@ -83,8 +83,8 @@ export function Modal({ title, onClose, wide, children }: { title: string; onClo
   );
 }
 
-export function DeleteDialog({ id, title, text, done, action, onClose }: {
-  id: string; title: string; text: string; done: string; action: (id: string) => Promise<ActionResult>; onClose: () => void;
+export function DeleteDialog({ id, title, text, confirm, done, action, onClose }: {
+  id: string; title: string; text: string; confirm?: string; done: string; action: (id: string) => Promise<ActionResult>; onClose: () => void;
 }) {
   const { t, toast } = useI18n();
   const { submit, pending, error } = useSubmit(action, () => { onClose(); toast(done); });
@@ -94,7 +94,7 @@ export function DeleteDialog({ id, title, text, done, action, onClose }: {
       <FormError message={error} />
       <div className="mt-3 flex justify-end gap-2">
         <button type="button" className="btn-secondary" onClick={onClose}>{t.common.cancel}</button>
-        <button type="button" className="btn-danger" disabled={pending} onClick={() => submit(id)}>{t.common.delete}</button>
+        <button type="button" className="btn-danger" disabled={pending} onClick={() => submit(id)}>{confirm ?? t.common.delete}</button>
       </div>
     </Modal>
   );

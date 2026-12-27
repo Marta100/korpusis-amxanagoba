@@ -5,7 +5,7 @@ import { firstBilledMonth, newApartments, newInviteCode } from "../../building";
 import { today } from "../../dates";
 import { collections, isDuplicateKey } from "../../db";
 import type { BuildingDoc, UserDoc } from "../../types";
-import { afterFailure, isLocked } from "../lockout";
+import { afterFailure, blockedReason, isLocked } from "../lockout";
 import type { AuthProvider, AuthResult } from "./types";
 
 const COST = 11;
@@ -25,7 +25,8 @@ export const credentialsProvider: AuthProvider<{ email: string; password: string
       return { ok: false, error: "badCredentials" };
     }
     if (user.failedSignIns || user.lockedUntil) await users.updateOne({ _id: user._id }, { $unset: { failedSignIns: "", lockedUntil: "" } });
-    return user.pending ? { ok: false, error: "pendingApproval" } : { ok: true, user };
+    const blocked = blockedReason(user);
+    return blocked ? { ok: false, error: blocked } : { ok: true, user };
   },
 };
 

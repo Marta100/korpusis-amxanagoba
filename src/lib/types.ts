@@ -65,6 +65,8 @@ export interface UserDoc {
   passwordHash?: string;
   /** Set at sign-up; the account cannot sign in until the chairperson approves it. */
   pending?: boolean;
+  /** Set when the resident moved out; the account is kept but cannot be used. */
+  deactivatedAt?: Date;
   failedSignIns?: number;
   lockedUntil?: Date;
   createdAt: Date;

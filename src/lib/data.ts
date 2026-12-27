@@ -36,6 +36,7 @@ export interface IssueDetail extends IssueView {
   comments: { id: string; text: string; at: string; author: AuthorView }[];
 }
 export interface PendingAccount { id: string; name: string; email: string; apartmentNumber: number }
+export interface ResidentAccount extends PendingAccount { active: boolean }
 export interface SuggestionView {
   id: string; title: string; description: string; category: SuggestionCategory; priority: Priority | null;
   status: SuggestionStatus; statusNote?: string; author: AuthorView; votes: number; hasVoted: boolean; createdAt: string;
@@ -159,6 +160,15 @@ export async function getPendingAccounts(user: UserDoc, locale: Locale): Promise
   if (user.role !== "chairperson") return [];
   const docs = await (await collections()).users.find({ buildingId: user.buildingId, pending: true }).sort({ createdAt: 1 }).toArray();
   return docs.map((u) => ({ id: u._id, name: pick(u.name, locale), email: u.email, apartmentNumber: u.apartmentNumber }));
+}
+
+/** Approved residents for the chairperson: the ones living here first, then deactivated accounts. */
+export async function getResidents(user: UserDoc, locale: Locale): Promise<ResidentAccount[]> {
+  if (user.role !== "chairperson") return [];
+  const docs = await (await collections()).users
+    .find({ buildingId: user.buildingId, role: "resident", pending: { $ne: true } }).sort({ apartmentNumber: 1, createdAt: 1 }).toArray();
+  return docs.map((u) => ({ id: u._id, name: pick(u.name, locale), email: u.email, apartmentNumber: u.apartmentNumber, active: !u.deactivatedAt }))
+    .sort((a, b) => Number(b.active) - Number(a.active));
 }
 
 export async function getSuggestions(user: UserDoc, locale: Locale): Promise<SuggestionView[]> {

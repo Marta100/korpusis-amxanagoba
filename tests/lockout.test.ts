@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { afterFailure, isLocked, MAX_FAILURES } from "../src/lib/auth/lockout";
+import { afterFailure, blockedReason, isLocked, MAX_FAILURES } from "../src/lib/auth/lockout";
 
 test("sign-in pauses for 15 minutes after too many wrong passwords", () => {
   const now = new Date("2026-12-21T10:00:00Z");
@@ -11,4 +11,10 @@ test("sign-in pauses for 15 minutes after too many wrong passwords", () => {
   assert.equal(isLocked({ lockedUntil }, new Date("2026-12-21T10:14:59Z")), true);
   assert.equal(isLocked({ lockedUntil }, new Date("2026-12-21T10:15:01Z")), false);
   assert.equal(isLocked({}, now), false);
+});
+
+test("deactivated and unapproved accounts cannot be used", () => {
+  assert.equal(blockedReason({}), null);
+  assert.equal(blockedReason({ pending: true }), "pendingApproval");
+  assert.equal(blockedReason({ deactivatedAt: new Date() }), "deactivated");
 });

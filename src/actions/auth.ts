@@ -8,24 +8,13 @@ import { clearGoogleSignUp, createSession, destroySession, getGoogleSignUp } fro
 import { collections } from "@/lib/db";
 import { LOCALE_COOKIE } from "@/lib/i18n";
 import type { ActionResult, Locale } from "@/lib/types";
-import { fail, parseGel, withUser } from "./guard";
+import { bothOrNoBankFields, buildingFields, fail, whole, withUser } from "./guard";
 
 const email = z.string().trim().toLowerCase().pipe(z.email().max(200));
 // bcrypt only reads the first 72 bytes, so longer passwords are refused instead of silently cut.
 const password = z.string().min(8).refine((p) => new TextEncoder().encode(p).length <= 72);
-const whole = (max: number) => z.coerce.number().int().min(1).max(max);
 const account = z.object({ name: z.string().trim().min(2).max(80), apartmentNumber: whole(9999) });
-const newBuilding = account.extend({
-  buildingName: z.string().trim().min(2).max(80),
-  address: z.string().trim().min(2).max(160),
-  floors: whole(60),
-  apartmentCount: whole(500),
-  dueDay: whole(28),
-  monthlyFee: z.preprocess(parseGel, z.number().min(1).max(100_000_000)),
-  openingBalance: z.preprocess(parseGel, z.number().max(100_000_000)),
-  bankRecipient: z.string().trim().max(120),
-  iban: z.string().transform((s) => s.replace(/\s/g, "").toUpperCase()).pipe(z.string().regex(/^([A-Z]{2}\d{2}[A-Z0-9]{11,30})?$/)),
-}).refine((b) => !b.bankRecipient === !b.iban); // both or neither
+const newBuilding = buildingFields.extend({ ...account.shape, floors: whole(60), apartmentCount: whole(500) }).refine(bothOrNoBankFields);
 
 /** For Google sign-ups the email comes from the signed cookie, never from the form. */
 async function readLogin(form: FormData): Promise<{ ok: true; login: credentials.Login } | { ok: false; error: string }> {
@@ -93,6 +82,34 @@ export async function rejectResident(id: string): Promise<ActionResult> {
   return withUser("chairperson", async (user) => {
     const result = await (await collections()).users.deleteOne({ _id: String(id), buildingId: user.buildingId, pending: true });
     return result.deletedCount ? { ok: true } : fail("notFound");
+  });
+}
+
+/** For someone who moved out. Their issues, comments and the apartment's payments stay. */
+export async function deactivateResident(id: string): Promise<ActionResult> {
+  return withUser("chairperson", async (user) => {
+    const { apartments, users } = await collections();
+    const active = { pending: { $ne: true }, deactivatedAt: { $exists: false } };
+    const target = { _id: String(id), buildingId: user.buildingId, role: "resident" as const, ...active };
+    const resident = await users.findOne(target);
+    if (!resident) return fail("notFound");
+    await users.updateOne(target, { $set: { deactivatedAt: new Date() } });
+    // The apartment takes the name of whoever still lives there; if nobody does, the next approved resident names it.
+    const [next] = await users.find({ apartmentId: resident.apartmentId, ...active }).sort({ createdAt: 1 }).limit(1).toArray();
+    await apartments.updateOne({ _id: resident.apartmentId }, { $set: { owner: next?.name ?? "" } });
+    return { ok: true };
+  });
+}
+
+export async function reactivateResident(id: string): Promise<ActionResult> {
+  return withUser("chairperson", async (user) => {
+    const { apartments, users } = await collections();
+    const target = { _id: String(id), buildingId: user.buildingId, deactivatedAt: { $exists: true } };
+    const resident = await users.findOne(target);
+    if (!resident) return fail("notFound");
+    await users.updateOne(target, { $unset: { deactivatedAt: "" } });
+    await apartments.updateOne({ _id: resident.apartmentId, owner: "" }, { $set: { owner: resident.name } });
+    return { ok: true };
   });
 }
 

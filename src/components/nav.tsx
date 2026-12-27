@@ -1,5 +1,5 @@
 "use client";
-import { Building2, LayoutDashboard, Lightbulb, LogOut, Menu, ReceiptText, Wrench, X } from "lucide-react";
+import { Building2, LayoutDashboard, Lightbulb, LogOut, Menu, ReceiptText, Settings, Wrench, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -61,12 +61,17 @@ export function AppShell({ name, role, apartmentNumber, building, address, child
       </Link>
     );
   });
-  const account = (
-    <div className="min-w-0 text-sm leading-tight">
-      <p className="truncate font-semibold">{name}</p>
-      <p className="mt-0.5 whitespace-nowrap text-xs text-white/75">{t.roles[role]} · {t.common.apartment(apartmentNumber)}</p>
-    </div>
+  const isChair = role === "chairperson";
+  const who = (
+    <>
+      <span className="flex items-center gap-1.5 font-semibold"><span className="truncate">{name}</span>{isChair && <Settings size={14} className="shrink-0" aria-hidden />}</span>
+      <span className="mt-0.5 block whitespace-nowrap text-xs text-white/75">{t.roles[role]} · {t.common.apartment(apartmentNumber)}</span>
+    </>
   );
+  const account = isChair
+    ? <Link href="/settings" title={t.settings.title} onClick={() => setOpen(false)} aria-current={path.startsWith("/settings") ? "page" : undefined}
+        className="-mx-2 min-w-0 rounded-lg px-2 py-1.5 text-sm leading-tight hover:bg-white/10 aria-[current]:bg-white/10">{who}<span className="sr-only">, {t.settings.title}</span></Link>
+    : <div className="min-w-0 text-sm leading-tight">{who}</div>;
   const signOutButton = (
     <button type="button" onClick={() => logout()} disabled={pending} className="flex min-h-10 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white">
       <LogOut size={16} aria-hidden /> {t.nav.logout}

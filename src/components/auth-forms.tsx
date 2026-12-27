@@ -6,6 +6,9 @@ import { registerBuilding, signIn, signUp } from "@/actions/auth";
 import { useI18n, useSubmit } from "./providers";
 import { Field, FormError } from "./ui";
 
+export const numberInput = { className: "input", type: "number", inputMode: "numeric", min: 1, required: true } as const;
+export const moneyInput = { className: "input", inputMode: "decimal", pattern: "\\d{1,7}([.,]\\d{1,2})?", required: true } as const;
+
 // Full page load so no cached page from a previous user is reused.
 const enter = () => window.location.assign("/dashboard");
 
@@ -66,8 +69,6 @@ export function SignUpForm({ google, registerFirst = false, children }: { google
       </>
     );
   }
-  const number = { className: "input", type: "number", inputMode: "numeric", min: 1, required: true } as const;
-  const money = { className: "input", inputMode: "decimal", pattern: "\\d{1,7}([.,]\\d{1,2})?", required: true } as const;
   return (
     <>
       <h1 className="text-2xl font-bold">{t.auth.signUpTitle}</h1>
@@ -91,12 +92,12 @@ export function SignUpForm({ google, registerFirst = false, children }: { google
             <Field label={t.auth.buildingName}><input className="input" name="buildingName" required minLength={2} maxLength={80} /></Field>
             <Field label={t.auth.address}><input className="input" name="address" required minLength={2} maxLength={160} /></Field>
             <div className="grid grid-cols-2 items-end gap-3">
-              <Field label={t.auth.floors}><input {...number} name="floors" max={60} /></Field>
-              <Field label={t.auth.apartmentCount}><input {...number} name="apartmentCount" max={500} /></Field>
-              <Field label={t.auth.monthlyFee}><input {...money} name="monthlyFee" /></Field>
-              <Field label={t.auth.dueDay}><input {...number} name="dueDay" max={28} defaultValue={15} /></Field>
-              <Field label={t.auth.openingBalance}><input {...money} name="openingBalance" defaultValue="0" /></Field>
-              <Field label={t.auth.myApartmentNumber}><input {...number} name="apartmentNumber" /></Field>
+              <Field label={t.auth.floors}><input {...numberInput} name="floors" max={60} /></Field>
+              <Field label={t.auth.apartmentCount}><input {...numberInput} name="apartmentCount" max={500} /></Field>
+              <Field label={t.auth.monthlyFee}><input {...moneyInput} name="monthlyFee" /></Field>
+              <Field label={t.auth.dueDay}><input {...numberInput} name="dueDay" max={28} defaultValue={15} /></Field>
+              <Field label={t.auth.openingBalance}><input {...moneyInput} name="openingBalance" defaultValue="0" /></Field>
+              <Field label={t.auth.myApartmentNumber}><input {...numberInput} name="apartmentNumber" /></Field>
             </div>
             <Field label={`${t.auth.bankRecipient} (${t.common.optional})`}><input className="input" name="bankRecipient" maxLength={120} /></Field>
             <Field label={`${t.auth.iban} (${t.common.optional})`} hint={t.auth.bankHint}><input className="input" name="iban" autoCapitalize="characters" autoComplete="off" maxLength={42} /></Field>
@@ -104,7 +105,7 @@ export function SignUpForm({ google, registerFirst = false, children }: { google
         ) : (
           <div className="grid grid-cols-[3fr_2fr] items-start gap-3">
             <Field label={t.auth.inviteCode} hint={t.auth.inviteHint}><input className="input" name="inviteCode" autoCapitalize="characters" autoComplete="off" required maxLength={40} /></Field>
-            <Field label={t.auth.apartmentNumber}><input {...number} name="apartmentNumber" /></Field>
+            <Field label={t.auth.apartmentNumber}><input {...numberInput} name="apartmentNumber" /></Field>
           </div>
         )}
         <Field label={t.auth.name}><input className="input" name="name" autoComplete="name" defaultValue={google?.name} required minLength={2} maxLength={80} /></Field>

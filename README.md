@@ -11,7 +11,8 @@ npm run dev
 ```
 
 Open http://localhost:3000, choose **Sign up**, then **Register a building**. You become its chairperson and get a
-code for residents. Residents sign up with that code and wait for your approval on Overview.
+code for residents. Residents sign up with that code and wait for your approval on Overview. Select your name in the
+header to edit the building details or deactivate a resident who moved out.
 
 While `MONGODB_URI` is empty, development uses an empty temporary database that resets on every restart. To keep data,
 copy `.env.example` to `.env.local` and fill in `MONGODB_URI` and `JWT_SECRET`.
@@ -52,4 +53,4 @@ a password account is not linked to Google: password sign-ups do not prove who o
 ## Not included yet
 
 Online payments, password reset, email verification, limits on how many buildings or accounts can be created,
-notifications, and editing the building, fee or apartments in the app.
+notifications, handing the chairperson role over in the app, and changing the number of floors or apartments.

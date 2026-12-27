@@ -5,6 +5,7 @@ import { cache } from "react";
 import { collections } from "../db";
 import type { UserDoc } from "../types";
 import type { GoogleProfile } from "./google";
+import { blockedReason } from "./lockout";
 import { GOOGLE_SIGN_UP_SECONDS, SESSION_COOKIE, SESSION_SECONDS, signGoogleSignUp, signToken, verifyGoogleSignUp, verifyToken } from "./token";
 
 /** Every sign-in method ends here. */
@@ -43,7 +44,7 @@ export const getCurrentUser = cache(async (): Promise<UserDoc | null> => {
   const userId = await verifyToken((await cookies()).get(SESSION_COOKIE)?.value);
   if (!userId) return null;
   const user = await (await collections()).users.findOne({ _id: userId });
-  return user && !user.pending ? user : null;
+  return user && !blockedReason(user) ? user : null;
 });
 
 /** For pages: sends visitors without a session to the sign-in page. */

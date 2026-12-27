@@ -6,10 +6,9 @@ import { getBuilding } from "@/lib/data";
 import { isValidDate, today } from "@/lib/dates";
 import { collections, isDuplicateKey } from "@/lib/db";
 import { deleteImage, saveImage } from "@/lib/files";
-import { pick } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
-import { EXPENSE_CATEGORIES, type ActionResult, type LocalizedText, type PaymentMethod, type UserDoc } from "@/lib/types";
-import { fail, parseGel, withUser } from "./guard";
+import { EXPENSE_CATEGORIES, type ActionResult, type PaymentMethod, type UserDoc } from "@/lib/types";
+import { fail, keepText, parseGel, withUser } from "./guard";
 
 const expenseSchema = z.object({
   title: z.string().trim().min(2).max(120),
@@ -46,13 +45,11 @@ export async function saveExpense(form: FormData): Promise<ActionResult> {
       return { ok: true, id: _id };
     }
 
-    // Keep both languages of bilingual text unless the person really changed it.
     const { locale } = await getI18n();
-    const keep = (old: LocalizedText, next: string) => (pick(old, locale) === next ? old : next);
     const dropReceipt = Boolean(image.url) || form.get("removeReceipt") === "on";
     await expenses.updateOne({ _id: id, buildingId: user.buildingId }, {
       $set: {
-        title: keep(existing.title, input.data.title), description: keep(existing.description, input.data.description),
+        title: keepText(existing.title, input.data.title, locale), description: keepText(existing.description, input.data.description, locale),
         category: input.data.category, amount, date, ...(image.url ? { receiptUrl: image.url } : {}),
       },
       ...(dropReceipt && !image.url ? { $unset: { receiptUrl: true } } : {}),
