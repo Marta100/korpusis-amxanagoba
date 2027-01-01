@@ -44,6 +44,8 @@ async function ensureIndexes(db: Db) {
     db.collection("expenses").createIndex({ buildingId: 1, date: -1 }),
     db.collection("issues").createIndex({ buildingId: 1, createdAt: -1 }),
     db.collection("suggestions").createIndex({ buildingId: 1 }),
+    // Lets the admin panel sort files without loading the photos themselves into memory.
+    db.collection("files").createIndex({ createdAt: -1, _id: 1 }),
   ]);
 }
 

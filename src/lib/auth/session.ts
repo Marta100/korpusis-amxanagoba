@@ -47,6 +47,12 @@ export const getCurrentUser = cache(async (): Promise<UserDoc | null> => {
   return user && !blockedReason(user) ? user : null;
 });
 
+/** For the admin panel: everyone else goes back to their own building. */
+export async function requireAdmin(): Promise<UserDoc> {
+  const user = await requireUser();
+  return user.role === "admin" ? user : redirect("/dashboard");
+}
+
 /** For pages: sends visitors without a session to the sign-in page. */
 export async function requireUser(): Promise<UserDoc> {
   return (await getCurrentUser()) ?? redirect("/login");

@@ -6,6 +6,7 @@ import { requireUser } from "@/lib/auth/session";
 import { getApartments, getBuilding, getResidents } from "@/lib/data";
 import { pick } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
+import { isChairperson } from "@/lib/types";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getI18n()).t.settings.title };
@@ -13,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function SettingsPage() {
   const user = await requireUser();
-  if (user.role !== "chairperson") redirect("/dashboard");
+  if (!isChairperson(user)) redirect("/dashboard");
   const { locale, t } = await getI18n();
   const [building, residents, apartments] = await Promise.all([getBuilding(user), getResidents(user, locale), getApartments(user, locale)]);
   return (

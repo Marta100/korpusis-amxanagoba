@@ -2,7 +2,7 @@ import { CalendarCheck, CircleAlert, CircleCheck, CircleDot, CircleX, Clock, Loa
 import type { AuthorView } from "@/lib/data";
 import { formatMoney, type Dict } from "@/lib/i18n";
 import { CONTACT_EMAIL, serviceFee, SMALL_BUILDING } from "@/lib/service";
-import type { IssueStatus, PaymentStatus, Priority, SuggestionStatus } from "@/lib/types";
+import { isChairperson, type IssueStatus, type PaymentStatus, type Priority, type SuggestionStatus } from "@/lib/types";
 
 const PAYMENT = {
   paid: ["bg-paid-bg text-paid", CircleCheck],
@@ -41,7 +41,7 @@ export function SuggestionChip({ status, t }: { status: SuggestionStatus; t: Dic
 /** Residents see "Apartment 14"; the chairperson also sees the name (see lib/data.ts). */
 export function authorLabel(a: AuthorView, t: Dict) {
   if (a.isMe) return t.common.you;
-  const base = a.role === "chairperson" ? t.roles.chairperson : t.common.apartment(a.apartmentNumber);
+  const base = isChairperson(a) ? t.roles.chairperson : t.common.apartment(a.apartmentNumber);
   return a.name ? `${a.name}, ${base}` : base;
 }
 

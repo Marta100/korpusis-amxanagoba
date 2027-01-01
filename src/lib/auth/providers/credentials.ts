@@ -9,6 +9,7 @@ import { afterFailure, blockedReason, isLocked } from "../lockout";
 import type { AuthProvider, AuthResult } from "./types";
 
 const COST = 11;
+export const hashPassword = (password: string) => hash(password, COST);
 // Compared against when the email is unknown, so response time does not reveal which emails exist.
 const dummyHash = hash("no-such-user", COST);
 
@@ -80,7 +81,7 @@ async function addUser(
     _id: randomUUID(), buildingId, apartmentId, apartmentNumber, name, email, ...access,
     ...("googleId" in account
       ? { identities: [{ provider: "google", providerId: account.googleId }] }
-      : { identities: [{ provider: "credentials", providerId: email }], passwordHash: await hash(account.password, COST) }),
+      : { identities: [{ provider: "credentials", providerId: email }], passwordHash: await hashPassword(account.password) }),
     createdAt: new Date(),
   };
   try {

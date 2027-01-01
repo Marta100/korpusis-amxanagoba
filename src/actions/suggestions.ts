@@ -2,14 +2,8 @@
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import { collections } from "@/lib/db";
-import { PRIORITIES, SUGGESTION_CATEGORIES, SUGGESTION_STATUSES, type ActionResult, type Priority, type SuggestionStatus } from "@/lib/types";
-import { authorOf, fail, statusNoteSchema, withUser } from "./guard";
-
-const suggestionSchema = z.object({
-  title: z.string().trim().min(3).max(120),
-  description: z.string().trim().min(3).max(2000),
-  category: z.enum(SUGGESTION_CATEGORIES),
-});
+import { PRIORITIES, SUGGESTION_STATUSES, type ActionResult, type Priority, type SuggestionStatus } from "@/lib/types";
+import { authorOf, fail, statusNoteSchema, suggestionSchema, withUser } from "./guard";
 
 export async function createSuggestion(form: FormData): Promise<ActionResult> {
   return withUser("any", async (user) => {

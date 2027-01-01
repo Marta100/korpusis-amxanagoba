@@ -1,4 +1,4 @@
-import { find, update } from "mingo";
+import { aggregate, find, update } from "mingo";
 import type { Db } from "mongodb";
 
 // A temporary in-memory stand-in for MongoDB, used when MONGODB_URI is empty in local development.
@@ -26,16 +26,17 @@ class LocalCollection {
 
   private match = (filter: Filter) => find(this.docs, filter).all() as Doc[];
 
-  private assertUnique(doc: Doc) {
+  private assertUnique(doc: Doc, replaces?: Doc) {
     const clash = this.uniqueKeys.some((keys) =>
-      this.docs.some((other) => other !== doc && keys.every((k) => other[k] === doc[k])));
+      this.docs.some((other) => other !== replaces && keys.every((k) => other[k] === doc[k])));
     if (clash) throw new DuplicateKeyError(this.name);
   }
 
-  find(filter: Filter, options?: { projection?: Record<string, 1> }) {
+  find(filter: Filter, options?: { projection?: Record<string, 0 | 1> }) {
     let cursor = find(this.docs, filter, options?.projection);
     const api = {
       sort: (spec: Record<string, 1 | -1>) => ((cursor = cursor.sort(spec)), api),
+      skip: (n: number) => ((cursor = cursor.skip(n)), api),
       limit: (n: number) => (n > 0 && (cursor = cursor.limit(n)), api), // in MongoDB, 0 means no limit
       toArray: async () => structuredClone(cursor.all()),
     };
@@ -66,8 +67,31 @@ class LocalCollection {
       return { matchedCount: 0 };
     }
     const { $setOnInsert: _ignored, ...rest } = change;
-    if (Object.keys(rest).length) update(doc, structuredClone(rest));
+    if (Object.keys(rest).length) {
+      const next = structuredClone(doc);
+      update(next, structuredClone(rest));
+      this.assertUnique(next, doc);
+      this.docs[this.docs.indexOf(doc)] = next;
+    }
     return { matchedCount: 1 };
+  }
+
+  async updateMany(filter: Filter, change: Record<string, Filter>) {
+    const ids = this.match(filter).map((d) => d._id);
+    for (const _id of ids) await this.updateOne({ _id }, change);
+    return { matchedCount: ids.length };
+  }
+
+  async deleteMany(filter: Filter) {
+    const gone = new Set(this.match(filter));
+    this.docs = this.docs.filter((d) => !gone.has(d));
+    return { deletedCount: gone.size };
+  }
+
+  aggregate(pipeline: Record<string, unknown>[]) {
+    // Storage sizes exist only in a real database.
+    const toArray = async () => ("$collStats" in pipeline[0] ? [] : aggregate(this.docs, pipeline as Parameters<typeof aggregate>[1]));
+    return { toArray };
   }
 
   async deleteOne(filter: Filter) {

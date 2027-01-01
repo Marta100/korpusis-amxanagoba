@@ -22,7 +22,7 @@ async function compress(file: File): Promise<File> {
 }
 
 /** A file field that shrinks the photo in the browser and submits the small version with the form. */
-export function PhotoInput({ name, label }: { name: string; label: string }) {
+export function PhotoInput({ name, label, required }: { name: string; label: string; required?: boolean }) {
   const { t } = useI18n();
   const ref = useRef<HTMLInputElement>(null);
   const [preview, setPreview] = useState<string | null>(null);
@@ -57,7 +57,7 @@ export function PhotoInput({ name, label }: { name: string; label: string }) {
 
   return (
     <div>
-      <span className="mb-1.5 block text-sm font-medium">{label} <span className="font-normal text-muted">({t.common.optional})</span></span>
+      <span className="mb-1.5 block text-sm font-medium">{label} {!required && <span className="font-normal text-muted">({t.common.optional})</span>}</span>
       {preview && (
         <div className="relative mb-2">
           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -67,7 +67,7 @@ export function PhotoInput({ name, label }: { name: string; label: string }) {
       )}
       <label className={`relative flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-lg border border-dashed border-[#9db3af] px-3 text-sm font-medium hover:bg-canvas has-focus-visible:outline-2 has-focus-visible:outline-brand-700 ${preview ? "hidden" : ""}`}>
         <ImagePlus size={18} aria-hidden /> {t.common.choosePhoto}
-        <input ref={ref} type="file" name={name} accept="image/jpeg,image/png,image/webp" onChange={onChange} className="absolute inset-0 cursor-pointer opacity-0" />
+        <input ref={ref} type="file" name={name} required={required} accept="image/jpeg,image/png,image/webp" onChange={onChange} className="absolute inset-0 cursor-pointer opacity-0" />
       </label>
       <p className={`mt-1 text-xs ${failed ? "text-overdue" : "text-muted"}`}>{failed ? t.errors.imageType : t.common.photoHint}</p>
     </div>

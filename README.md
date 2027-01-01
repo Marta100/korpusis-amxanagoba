@@ -22,6 +22,7 @@ copy `.env.example` to `.env.local` and fill in `MONGODB_URI` and `JWT_SECRET`.
 | `npm test` | Tests the billing, date, sign-in and new-building rules |
 | `npm run build` | Production build |
 | `npm run make-chairperson -- <email>` | Makes an existing resident a chairperson of their building |
+| `npm run make-admin -- <email>` | Gives an existing account the admin panel (`/admin`): every record of every building |
 
 ## Deploy to Vercel
 

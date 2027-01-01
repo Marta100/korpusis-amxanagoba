@@ -4,6 +4,7 @@ import { addMonths, monthRange, today } from "./dates";
 import { collections } from "./db";
 import { pick } from "./i18n";
 import { compareSuggestions } from "./suggestions";
+import { isChairperson } from "./types";
 import type {
   Author, BuildingDoc, ExpenseCategory, IssueCategory, IssueDoc, IssueStatus, Locale, PaymentDoc, PaymentMethod,
   PaymentStatus, Priority, Role, SuggestionCategory, SuggestionStatus, UserDoc,
@@ -101,7 +102,7 @@ export async function getApartments(user: UserDoc, locale: Locale): Promise<Apar
     const billing = getBilling(building, new Set(own.map((p) => p.period)), date);
     const isMine = a._id === user.apartmentId;
     const view: ApartmentView = { id: a._id, number: a.number, floor: a.floor, status: billing.status, isMine };
-    if (user.role === "chairperson" || isMine) {
+    if (isChairperson(user) || isMine) {
       view.details = {
         owner: pick(a.owner, locale), debt: billing.debt,
         unpaid: billing.unpaid, overdue: billing.overdue,
@@ -123,7 +124,7 @@ export async function getExpenses(user: UserDoc, locale: Locale, limit = 0): Pro
 
 function toAuthorView(author: Author, viewer: UserDoc, locale: Locale): AuthorView {
   const isMe = author.userId === viewer._id;
-  const showName = viewer.role === "chairperson" || isMe;
+  const showName = isChairperson(viewer) || isMe;
   return {
     role: author.role, apartmentNumber: author.apartmentNumber, isMe,
     ...(showName ? { name: pick(author.name, locale) } : {}),
@@ -157,14 +158,14 @@ export async function getIssue(user: UserDoc, id: string, locale: Locale): Promi
 }
 
 export async function getPendingAccounts(user: UserDoc, locale: Locale): Promise<PendingAccount[]> {
-  if (user.role !== "chairperson") return [];
+  if (!isChairperson(user)) return [];
   const docs = await (await collections()).users.find({ buildingId: user.buildingId, pending: true }).sort({ createdAt: 1 }).toArray();
   return docs.map((u) => ({ id: u._id, name: pick(u.name, locale), email: u.email, apartmentNumber: u.apartmentNumber }));
 }
 
 /** Approved residents for the chairperson: the ones living here first, then deactivated accounts. */
 export async function getResidents(user: UserDoc, locale: Locale): Promise<ResidentAccount[]> {
-  if (user.role !== "chairperson") return [];
+  if (!isChairperson(user)) return [];
   const docs = await (await collections()).users
     .find({ buildingId: user.buildingId, role: "resident", pending: { $ne: true } }).sort({ apartmentNumber: 1, createdAt: 1 }).toArray();
   return docs.map((u) => ({ id: u._id, name: pick(u.name, locale), email: u.email, apartmentNumber: u.apartmentNumber, active: !u.deactivatedAt }))

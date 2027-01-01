@@ -8,6 +8,7 @@ import { requireUser } from "@/lib/auth/session";
 import { getIssue } from "@/lib/data";
 import { formatDate } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
+import { isChairperson } from "@/lib/types";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getI18n()).t.issues.title };
@@ -50,7 +51,7 @@ export default async function IssuePage({ params }: { params: Promise<{ id: stri
           </section>
         </div>
         <div className="grid gap-5">
-          {user.role === "chairperson" && <StatusPicker id={issue.id} title={issue.title} status={issue.status} />}
+          {isChairperson(user) && <StatusPicker id={issue.id} title={issue.title} status={issue.status} />}
           <section className="card p-5">
             <h2 className="mb-4 font-bold">{t.issues.history}</h2>
             <ol className="grid gap-4 border-l-2 border-line pl-4">{[...issue.history].reverse().map((h) => (

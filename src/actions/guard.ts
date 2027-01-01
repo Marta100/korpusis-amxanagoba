@@ -3,7 +3,10 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth/session";
 import { pick } from "@/lib/i18n";
-import type { ActionResult, Author, Locale, LocalizedText, Role, UserDoc } from "@/lib/types";
+import {
+  EXPENSE_CATEGORIES, isChairperson, ISSUE_CATEGORIES, PRIORITIES, SUGGESTION_CATEGORIES,
+  type ActionResult, type Author, type Locale, type LocalizedText, type Role, type UserDoc,
+} from "@/lib/types";
 
 export const fail = (error: string): ActionResult => ({ ok: false, error });
 
@@ -16,6 +19,29 @@ export const parseGel = (value: unknown) => {
 };
 
 export const whole = (max: number) => z.coerce.number().int().min(1).max(max);
+
+export const nameSchema = z.string().trim().min(2).max(80);
+export const emailSchema = z.string().trim().toLowerCase().pipe(z.email().max(200));
+// bcrypt only reads the first 72 bytes, so longer passwords are refused instead of silently cut.
+export const passwordSchema = z.string().min(8).refine((p) => new TextEncoder().encode(p).length <= 72);
+
+export const expenseSchema = z.object({
+  title: z.string().trim().min(2).max(120),
+  description: z.string().trim().max(1000),
+  category: z.enum(EXPENSE_CATEGORIES),
+});
+export const issueSchema = z.object({
+  title: z.string().trim().min(3).max(120),
+  description: z.string().trim().min(3).max(2000),
+  location: z.string().trim().min(2).max(120),
+  category: z.enum(ISSUE_CATEGORIES),
+  priority: z.enum(PRIORITIES),
+});
+export const suggestionSchema = z.object({
+  title: z.string().trim().min(3).max(120),
+  description: z.string().trim().min(3).max(2000),
+  category: z.enum(SUGGESTION_CATEGORIES),
+});
 
 /** What the chairperson enters at registration and can change later. */
 export const buildingFields = z.object({
@@ -40,7 +66,7 @@ export const authorOf = (user: UserDoc): Author => ({
 export async function withUser(role: Role | "any", run: (user: UserDoc) => Promise<ActionResult>): Promise<ActionResult> {
   const user = await getCurrentUser();
   if (!user) return fail("unauthorized");
-  if (role !== "any" && user.role !== role) return fail("forbidden");
+  if (role === "admin" ? user.role !== "admin" : role === "chairperson" && !isChairperson(user)) return fail("forbidden");
   const result = await run(user);
   if (result.ok) revalidatePath("/", "layout");
   return result;

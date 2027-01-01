@@ -7,7 +7,8 @@
     "build": "next build --webpack",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "make-chairperson": "tsx --env-file-if-exists=.env.local scripts/make-chairperson.ts",
+    "make-chairperson": "tsx --env-file-if-exists=.env.local scripts/set-role.ts chairperson",
+    "make-admin": "tsx --env-file-if-exists=.env.local scripts/set-role.ts admin",
     "postinstall": "node scripts/setup-swc.mjs",
     "test": "tsx --test tests/*.test.ts"
   },

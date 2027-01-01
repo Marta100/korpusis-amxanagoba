@@ -1,10 +1,10 @@
 "use client";
-import { Building2, LayoutDashboard, Lightbulb, LogOut, Menu, ReceiptText, Settings, Wrench, X } from "lucide-react";
+import { Building2, LayoutDashboard, Lightbulb, LogOut, Menu, ReceiptText, Settings, ShieldCheck, Wrench, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { setLocale, signOut } from "@/actions/auth";
-import type { Role } from "@/lib/types";
+import { isChairperson, type Role } from "@/lib/types";
 import { useI18n, useSubmit } from "./providers";
 import { Contact } from "./ui";
 
@@ -62,7 +62,7 @@ export function AppShell({ name, role, apartmentNumber, building, address, child
       </Link>
     );
   });
-  const isChair = role === "chairperson";
+  const isChair = isChairperson({ role });
   const who = (
     <>
       <span className="flex items-center gap-1.5 font-semibold"><span className="truncate">{name}</span>{isChair && <Settings size={14} className="shrink-0" aria-hidden />}</span>
@@ -73,6 +73,11 @@ export function AppShell({ name, role, apartmentNumber, building, address, child
     ? <Link href="/settings" title={t.settings.title} onClick={() => setOpen(false)} aria-current={path.startsWith("/settings") ? "page" : undefined}
         className="-mx-2 min-w-0 rounded-lg px-2 py-1.5 text-sm leading-tight hover:bg-white/10 aria-[current]:bg-white/10">{who}<span className="sr-only">, {t.settings.title}</span></Link>
     : <div className="min-w-0 text-sm leading-tight">{who}</div>;
+  const adminLink = role === "admin" && (
+    <Link href="/admin" title={t.admin.title} className="flex min-h-10 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-medium text-dusk hover:bg-white/10">
+      <ShieldCheck size={18} aria-hidden /><span className="xl:max-2xl:sr-only">{t.admin.title}</span>
+    </Link>
+  );
   const signOutButton = (
     <button type="button" onClick={() => logout()} disabled={pending} className="flex min-h-10 shrink-0 items-center gap-2 rounded-lg px-3 text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white">
       <LogOut size={16} aria-hidden /> {t.nav.logout}
@@ -84,7 +89,7 @@ export function AppShell({ name, role, apartmentNumber, building, address, child
         <div className="container-page flex h-16 items-center gap-6">
           <Link href="/dashboard" className="rounded-lg"><Logo /></Link>
           <nav className="hidden gap-1 xl:flex">{links}</nav>
-          <div className="ml-auto hidden items-center gap-4 xl:flex"><LocaleSwitch />{account}{signOutButton}</div>
+          <div className="ml-auto hidden items-center gap-4 xl:flex">{adminLink}<LocaleSwitch />{account}{signOutButton}</div>
           <button
             type="button" aria-expanded={open} aria-controls="site-menu" onClick={() => setOpen(!open)}
             className="ml-auto flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm font-semibold hover:bg-white/10 xl:hidden"
@@ -96,7 +101,7 @@ export function AppShell({ name, role, apartmentNumber, building, address, child
           <div id="site-menu" className="rise border-t border-white/20 xl:hidden">
             <div className="container-page grid gap-3 py-4">
               <nav className="grid gap-1">{links}</nav>
-              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/20 pt-4">{account}<LocaleSwitch />{signOutButton}</div>
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/20 pt-4">{account}{adminLink}<LocaleSwitch />{signOutButton}</div>
             </div>
           </div>
         )}

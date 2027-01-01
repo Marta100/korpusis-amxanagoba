@@ -5,16 +5,8 @@ import { getBuilding } from "@/lib/data";
 import { collections } from "@/lib/db";
 import { saveImage } from "@/lib/files";
 import { undoLastStatus } from "@/lib/issue-status";
-import { ISSUE_CATEGORIES, ISSUE_STATUSES, PRIORITIES, type ActionResult, type IssueStatus } from "@/lib/types";
-import { authorOf, fail, statusNoteSchema, withUser } from "./guard";
-
-const issueSchema = z.object({
-  title: z.string().trim().min(3).max(120),
-  description: z.string().trim().min(3).max(2000),
-  location: z.string().trim().min(2).max(120),
-  category: z.enum(ISSUE_CATEGORIES),
-  priority: z.enum(PRIORITIES),
-});
+import { ISSUE_STATUSES, type ActionResult, type IssueStatus } from "@/lib/types";
+import { authorOf, fail, issueSchema, statusNoteSchema, withUser } from "./guard";
 
 export async function createIssue(form: FormData): Promise<ActionResult> {
   return withUser("any", async (user) => {

@@ -10,6 +10,7 @@ import { requireUser } from "@/lib/auth/session";
 import { getApartments, getBuilding, getExpenses, getFinance, getIssues, getPendingAccounts } from "@/lib/data";
 import { formatDate, formatMoney, pick, type Dict } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
+import { isChairperson } from "@/lib/types";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getI18n()).t.dashboard.title };
@@ -26,7 +27,7 @@ export default async function DashboardPage() {
   const overdue = apartments.filter((a) => a.status === "overdue");
   const paid = apartments.filter((a) => a.status === "paid").length;
   const active = issues.filter((i) => i.status !== "resolved");
-  const isChair = user.role === "chairperson";
+  const isChair = isChairperson(user);
 
   return (
     <>

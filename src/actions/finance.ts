@@ -7,14 +7,8 @@ import { isValidDate, today } from "@/lib/dates";
 import { collections, isDuplicateKey } from "@/lib/db";
 import { deleteImage, saveImage } from "@/lib/files";
 import { getI18n } from "@/lib/i18n/server";
-import { EXPENSE_CATEGORIES, type ActionResult, type PaymentMethod, type UserDoc } from "@/lib/types";
-import { fail, keepText, parseGel, withUser } from "./guard";
-
-const expenseSchema = z.object({
-  title: z.string().trim().min(2).max(120),
-  description: z.string().trim().max(1000),
-  category: z.enum(EXPENSE_CATEGORIES),
-});
+import { PAYMENT_METHODS, type ActionResult, type PaymentMethod, type UserDoc } from "@/lib/types";
+import { expenseSchema, fail, keepText, parseGel, withUser } from "./guard";
 
 /** Creates an expense, or updates one when the form carries an id. */
 export async function saveExpense(form: FormData): Promise<ActionResult> {
@@ -96,7 +90,7 @@ async function addPayments(user: UserDoc, apartmentId: string, periods: string[]
 
 export async function recordPayment(form: FormData): Promise<ActionResult> {
   return withUser("chairperson", async (user) => {
-    const method = z.enum(["cash", "transfer"]).safeParse(form.get("method"));
+    const method = z.enum(PAYMENT_METHODS).safeParse(form.get("method"));
     if (!method.success) return fail("invalid");
     return addPayments(user, String(form.get("apartmentId")), form.getAll("period").map(String), method.data);
   });

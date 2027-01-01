@@ -2,8 +2,13 @@ export type Locale = "ka" | "en";
 /** Text typed by users is a plain string; a record may also hold both languages. */
 export type LocalizedText = string | { ka: string; en: string };
 
-export const ROLES = ["resident", "chairperson"] as const;
+export const ROLES = ["resident", "chairperson", "admin"] as const;
 export type Role = (typeof ROLES)[number];
+/** An admin manages every building in the admin panel and is also a chairperson in their own building. */
+export const isChairperson = (user: { role: Role }) => user.role !== "resident";
+
+/** See blockedReason() in lib/auth/lockout.ts for how a status is stored. */
+export const USER_STATUSES = ["active", "pending", "deactivated"] as const;
 
 export const EXPENSE_CATEGORIES = ["elevator", "cleaning", "security", "lighting", "utilities", "repairs", "other"] as const;
 export type ExpenseCategory = (typeof EXPENSE_CATEGORIES)[number];
@@ -23,7 +28,8 @@ export type SuggestionCategory = (typeof SUGGESTION_CATEGORIES)[number];
 export const SUGGESTION_STATUSES = ["new", "planned", "done", "declined"] as const;
 export type SuggestionStatus = (typeof SUGGESTION_STATUSES)[number];
 
-export type PaymentMethod = "cash" | "transfer";
+export const PAYMENT_METHODS = ["cash", "transfer"] as const;
+export type PaymentMethod = (typeof PAYMENT_METHODS)[number];
 export type PaymentStatus = "paid" | "pending" | "overdue";
 
 // ---- MongoDB documents. Money is always stored in tetri (1 GEL = 100 tetri). ----

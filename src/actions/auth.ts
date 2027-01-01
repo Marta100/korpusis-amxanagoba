@@ -8,12 +8,9 @@ import { clearGoogleSignUp, createSession, destroySession, getGoogleSignUp } fro
 import { collections } from "@/lib/db";
 import { LOCALE_COOKIE } from "@/lib/i18n";
 import type { ActionResult, Locale } from "@/lib/types";
-import { bothOrNoBankFields, buildingFields, fail, whole, withUser } from "./guard";
+import { bothOrNoBankFields, buildingFields, emailSchema, fail, nameSchema, passwordSchema, whole, withUser } from "./guard";
 
-const email = z.string().trim().toLowerCase().pipe(z.email().max(200));
-// bcrypt only reads the first 72 bytes, so longer passwords are refused instead of silently cut.
-const password = z.string().min(8).refine((p) => new TextEncoder().encode(p).length <= 72);
-const account = z.object({ name: z.string().trim().min(2).max(80), apartmentNumber: whole(9999) });
+const account = z.object({ name: nameSchema, apartmentNumber: whole(9999) });
 const newBuilding = buildingFields.extend({ ...account.shape, floors: whole(60), apartmentCount: whole(500), apartmentsPerFloor: whole(500) }).refine(bothOrNoBankFields);
 
 /** For Google sign-ups the email comes from the signed cookie, never from the form. */
@@ -22,7 +19,7 @@ async function readLogin(form: FormData): Promise<{ ok: true; login: credentials
     const profile = await getGoogleSignUp();
     return profile ? { ok: true, login: { email: profile.email, googleId: profile.googleId } } : { ok: false, error: "googleExpired" };
   }
-  const input = z.object({ email, password }).safeParse(Object.fromEntries(form));
+  const input = z.object({ email: emailSchema, password: passwordSchema }).safeParse(Object.fromEntries(form));
   return input.success ? { ok: true, login: input.data } : { ok: false, error: "invalid" };
 }
 
@@ -34,7 +31,7 @@ async function finish(result: AuthResult): Promise<ActionResult> {
 
 export async function signIn(form: FormData): Promise<ActionResult> {
   if (isRateLimited(await headers())) return { ok: false, error: "rateLimited" };
-  const input = z.object({ email, password: z.string().min(1).max(200) }).safeParse(Object.fromEntries(form));
+  const input = z.object({ email: emailSchema, password: z.string().min(1).max(200) }).safeParse(Object.fromEntries(form));
   if (!input.success) return { ok: false, error: "badCredentials" };
   return finish(await credentials.credentialsProvider.authenticate(input.data));
 }
