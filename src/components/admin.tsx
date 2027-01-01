@@ -1,52 +1,20 @@
 "use client";
-import { Eye, LogOut, Pencil, Plus, Trash2 } from "lucide-react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Eye, Pencil, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { deleteRecord, saveRecord } from "@/actions/admin";
-import { signOut } from "@/actions/auth";
-import { ADMIN_COLLECTIONS, COLUMNS, FIELDS, optionLabel, type AdminCollection, type AdminField } from "@/lib/admin";
+import { COLUMNS, FIELDS, optionLabel, type AdminCollection, type AdminField } from "@/lib/admin";
 import type { AdminRow, BuildingOption } from "@/lib/admin-data";
 import { moneyInput, numberInput } from "./auth-forms";
 import { DeleteDialog, Modal } from "./modal";
-import { LocaleSwitch, Logo } from "./nav";
 import { PhotoInput } from "./photo-input";
 import { useI18n, useSubmit } from "./providers";
-import { Field, FormError, PageHeader } from "./ui";
-
-export function AdminShell({ children }: { children: React.ReactNode }) {
-  const { t } = useI18n();
-  const path = usePathname();
-  const { submit: logout, pending } = useSubmit(signOut, () => window.location.assign("/login"));
-  const links = [["/admin", t.admin.overview], ...ADMIN_COLLECTIONS.map((c) => [`/admin/${c}`, t.admin.collections[c]])];
-  return (
-    <div className="flex min-h-dvh flex-col overflow-x-clip">
-      <header className="on-dark top-0 z-40 bg-night text-white lg:sticky">
-        <div className="container-page flex min-h-16 flex-wrap items-center gap-x-1 gap-y-2 py-2 sm:gap-x-4">
-          <Link href="/admin" className="mr-auto rounded-lg max-sm:w-full"><Logo /></Link>
-          <Link href="/dashboard" className="flex min-h-10 items-center rounded-lg px-3 text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white">{t.admin.toSite}</Link>
-          <LocaleSwitch />
-          <button type="button" onClick={() => logout()} disabled={pending} className="flex min-h-10 items-center gap-2 rounded-lg px-3 text-sm font-medium text-white/80 hover:bg-white/10 hover:text-white">
-            <LogOut size={16} aria-hidden /> {t.nav.logout}
-          </button>
-        </div>
-        <nav aria-label={t.admin.title} className="container-page flex gap-1 overflow-x-auto pb-2">
-          {links.map(([href, label]) => (
-            <Link key={href} href={href} aria-current={path === href ? "page" : undefined}
-              className={`flex min-h-10 shrink-0 items-center rounded-lg px-3 text-sm font-medium -outline-offset-2 ${path === href ? "bg-white/10 text-dusk" : "text-white/80 hover:bg-white/10 hover:text-white"}`}>{label}</Link>
-          ))}
-        </nav>
-      </header>
-      <main tabIndex={-1} className="page container-page flex-1 pb-8 outline-none">{children}</main>
-    </div>
-  );
-}
+import { Field, FormError } from "./ui";
 
 type Dialog = { kind: "form" | "view" | "delete"; row?: AdminRow } | null;
 
-/** The filters and page links come in as children because the server draws them. */
-export function AdminTable({ collection, rows, buildings, building, today, children }: {
-  collection: AdminCollection; rows: AdminRow[]; buildings: BuildingOption[]; building?: string; today: string; children: React.ReactNode;
+/** The filters, and the count with page links as children, are drawn by the server. */
+export function AdminTable({ collection, rows, buildings, building, today, filters, children }: {
+  filters: React.ReactNode; collection: AdminCollection; rows: AdminRow[]; buildings: BuildingOption[]; building?: string; today: string; children: React.ReactNode;
 }) {
   const { t } = useI18n();
   const [dialog, setDialog] = useState<Dialog>(null);
@@ -56,11 +24,12 @@ export function AdminTable({ collection, rows, buildings, building, today, child
   const row = dialog?.row;
   return (
     <>
-      <PageHeader title={t.admin.collections[collection]}>
-        <button type="button" className="btn-primary" onClick={() => setDialog({ kind: "form" })}><Plus size={18} aria-hidden />{t.admin.add}</button>
-      </PageHeader>
-      <div>{children}</div>
+      {filters}
       <section className="card overflow-hidden">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3 text-sm text-muted">
+          {children}
+          <button type="button" className="btn-primary" onClick={() => setDialog({ kind: "form" })}><Plus size={18} aria-hidden />{t.admin.add}</button>
+        </div>
         {rows.length === 0 ? <p className="p-10 text-center text-sm text-muted">{t.admin.empty}</p> : (
           // "relative" keeps the hidden heading inside this box; without it the page grows as wide as the table on phones.
           <div className="relative overflow-x-auto">

@@ -2,6 +2,8 @@ import "server-only";
 import type { Filter } from "mongodb";
 import { BREAKDOWN, FILTERS, optionLabel, toQuery, type AdminCollection } from "./admin";
 import { blockedReason } from "./auth/lockout";
+import type { MonthTotals } from "./data";
+import { addMonths, monthRange, paymentDays, today } from "./dates";
 import { collections, getDb } from "./db";
 import { formatDate, formatMoney, formatPeriod, pick, type Dict } from "./i18n";
 import type {
@@ -162,6 +164,30 @@ export async function getAdminPage(name: AdminCollection, filters: Record<string
     return { ...shown, id: d._id, text: { ...shown.text, id: d._id } };
   });
   return { rows, total, page, pages };
+}
+
+/** Money, sign-ups and payment days across all buildings. */
+export async function getOverview() {
+  const { buildings, expenses, payments, users } = await collections();
+  const date = today();
+  const month = date.slice(0, 7);
+  const monthly = (day: string) => [{ $group: { _id: { $substrCP: [`$${day}`, 0, 7] }, sum: { $sum: "$amount" } } }];
+  const [all, paid, spent, newUsers] = await Promise.all([
+    buildings.find({}, { projection: { openingBalance: 1, dueDay: 1 } }).toArray(),
+    payments.aggregate<{ _id: string; sum: number }>(monthly("paidOn")).toArray(),
+    expenses.aggregate<{ _id: string; sum: number }>(monthly("date")).toArray(),
+    users.countDocuments({ createdAt: { $gte: new Date(`${month}-01T00:00:00+04:00`) } }),
+  ]);
+  const sum = (rows: { sum: number }[]) => rows.reduce((total, r) => total + r.sum, 0);
+  const of = (rows: { _id: string; sum: number }[], period: string) => rows.find((r) => r._id === period)?.sum ?? 0;
+  const collected = sum(paid);
+  const totalSpent = sum(spent);
+  return {
+    collected, spent: totalSpent, newUsers,
+    balance: all.reduce((total, b) => total + b.openingBalance, 0) + collected - totalSpent,
+    months: monthRange(addMonths(month, -5), month).map((period): MonthTotals => ({ period, income: of(paid, period), expense: of(spent, period) })),
+    ...paymentDays(all.map((b) => b.dueDay), date),
+  };
 }
 
 export interface CollectionStats {

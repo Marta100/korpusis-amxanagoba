@@ -30,9 +30,9 @@ export default async function AdminCollectionPage({ params, searchParams }: Prop
   const filterLabel = (name: string) => (name === "search" || name === "from" || name === "to" ? t.admin[name] : t.admin.fields[name as keyof typeof t.admin.fields]);
 
   return (
-    <AdminTable collection={collection} rows={rows} buildings={buildings} building={filters.building} today={today()}>
-      {/* The key resets the fields when the filters change by a link. */}
-      <Form key={JSON.stringify(filters)} action={path} className="card mb-5 grid grid-cols-2 items-end gap-3 p-4 lg:grid-cols-4">
+    <AdminTable collection={collection} rows={rows} buildings={buildings} building={filters.building} today={today()} filters={
+      // The key resets the fields when the filters change by a link.
+      <Form key={JSON.stringify(filters)} action={path} className="card mb-4 grid grid-cols-2 items-end gap-3 p-4 lg:grid-cols-4">
         {FILTERS[collection].map((f) => (
           <Field key={f.name} label={filterLabel(f.name)}>
             {f.type === "select" || f.type === "building" ? (
@@ -50,16 +50,15 @@ export default async function AdminCollectionPage({ params, searchParams }: Prop
           {Object.keys(filters).length > 0 && <Link href={path} className="btn-secondary">{t.admin.clear}</Link>}
         </div>
       </Form>
-      <div className="mb-3 flex min-h-10 flex-wrap items-center justify-between gap-3 text-sm text-muted">
-        <p role="status">{t.admin.found(total)}</p>
-        {pages > 1 && (
-          <nav aria-label={t.admin.page(page, pages)} className="flex items-center gap-2">
-            {page > 1 && <Link href={pageLink(page - 1)} className="btn-secondary">{t.admin.previous}</Link>}
-            <span className="tabular-nums">{t.admin.page(page, pages)}</span>
-            {page < pages && <Link href={pageLink(page + 1)} className="btn-secondary">{t.admin.next}</Link>}
-          </nav>
-        )}
-      </div>
+    }>
+      <p role="status" className="mr-auto">{t.admin.found(total)}</p>
+      {pages > 1 && (
+        <nav aria-label={t.admin.page(page, pages)} className="flex items-center gap-2">
+          {page > 1 && <Link href={pageLink(page - 1)} className="btn-secondary">{t.admin.previous}</Link>}
+          <span className="tabular-nums">{t.admin.page(page, pages)}</span>
+          {page < pages && <Link href={pageLink(page + 1)} className="btn-secondary">{t.admin.next}</Link>}
+        </nav>
+      )}
     </AdminTable>
   );
 }

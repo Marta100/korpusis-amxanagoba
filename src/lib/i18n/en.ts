@@ -108,6 +108,9 @@ export const en: Dict = {
     empty: "No records found.", found: (n) => `Found: ${n}`, page: (n, of) => `Page ${n} of ${of}`, previous: "Previous", next: "Next", noValue: "Not set",
     saved: "Record saved", deleted: "Record deleted", deleteTitle: "Delete this record?", deleteText: (name) => `“${name}” will be deleted permanently. This can't be undone.`,
     deleteBuilding: (name) => `“${name}” will be deleted permanently together with everything in it: apartments, user accounts, payments, expenses, issues, suggestions and photos. This can't be undone.`,
+    mainMenu: "Main menu", general: "Other", searchUsers: "Name or email…", thisMonth: "This month", details: "Details", total: "in total",
+    allFunds: "Balance of all funds", registeredShare: "Apartments with a resident", issuesByStatus: "Issues by status", deadlines: "Payment days", deadline: "Payment day", buildingCount: (n) => (n === 1 ? `${n} building` : `${n} buildings`),
+    collectionsTitle: "Database collections", collection: "Collection", breakdown: "Breakdown",
     removeImage: "Remove the current photo", autoHint: "Filled in automatically if left empty.", passwordHint: "At least 8 characters. When editing, leave it empty to keep the current password.",
     fields: {
       building: "Building", buildingName: "Name", address: "Address", inviteCode: "Building code", floors: "Floors", apartmentCount: "Apartments in total",
@@ -135,6 +138,7 @@ export const en: Dict = {
     rateLimited: "Too many attempts. Try again in 15 minutes.",
     tooManyAttempts: "Too many wrong passwords. Try again in 15 minutes.", undoExpired: "It's too late to undo this. Choose the status again.", pageTitle: "The page could not be loaded", retry: "Try again",
   },
+  weekdays: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
   months: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"],
   monthsShort: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
 };

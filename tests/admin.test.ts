@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { BREAKDOWN, COLUMNS, FILTERS, readFilters, toQuery } from "../src/lib/admin";
+import { paymentDays } from "../src/lib/dates";
 import { createLocalDb } from "../src/lib/local-db";
 
 test("unknown and malformed filters from the address are ignored", () => {
@@ -31,4 +32,10 @@ test("every dashboard group is a filter with options, and every table has filter
     assert.ok(filters.length && COLUMNS[name as keyof typeof COLUMNS].length);
     for (const group of BREAKDOWN[name as keyof typeof BREAKDOWN]) assert.ok(filters.find((f) => f.name === group)?.options);
   }
+});
+
+test("payment days: this week from Monday, and each building's next due day", () => {
+  const { week, deadlines } = paymentDays([15, 28, 15, 2], "2026-12-27"); // a Sunday
+  assert.deepEqual([week[0].date, week[6].date, week[6].isToday], ["2026-12-21", "2026-12-27", true]);
+  assert.deepEqual(deadlines, [{ date: "2026-12-28", buildings: 1 }, { date: "2027-01-02", buildings: 1 }, { date: "2027-01-15", buildings: 2 }]);
 });
