@@ -40,7 +40,8 @@ export function SignInForm({ googleError, children }: { googleError?: string; ch
   return (
     <>
       <h1 className="text-2xl font-bold">{t.auth.signInTitle}</h1>
-      <form onSubmit={(e) => { e.preventDefault(); submit(new FormData(e.currentTarget)); }} className="mt-6 grid gap-4">
+      {/* "post" keeps the password out of the address if the form is sent before the page has finished loading. */}
+      <form method="post" onSubmit={(e) => { e.preventDefault(); submit(new FormData(e.currentTarget)); }} className="mt-6 grid gap-4">
         <Field label={t.auth.email}><input className="input" type="email" name="email" autoComplete="email" required /></Field>
         <PasswordField autoComplete="current-password" />
         <FormError message={error ?? googleError} />
@@ -93,7 +94,7 @@ export function SignUpForm({ google, registerFirst = false, children }: { google
           <p className="mt-2 text-xs">{t.service.how}</p>
         </div>
       )}
-      <form onSubmit={(e) => { e.preventDefault(); submit(new FormData(e.currentTarget)); }} className="mt-6 grid gap-4">
+      <form method="post" onSubmit={(e) => { e.preventDefault(); submit(new FormData(e.currentTarget)); }} className="mt-6 grid gap-4">
         {registering ? (
           <>
             <Field label={t.auth.buildingName}><input className="input" name="buildingName" required minLength={2} maxLength={80} /></Field>
