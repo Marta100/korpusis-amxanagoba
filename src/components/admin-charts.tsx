@@ -1,10 +1,10 @@
-import { Banknote, Building2, DoorOpen, Images, Lightbulb, ReceiptText, Users, Wrench } from "lucide-react";
+import { Banknote, Building2, DoorOpen, HandCoins, Images, Lightbulb, ReceiptText, Users, Wrench } from "lucide-react";
 import Link from "next/link";
 
 // Drawn on the server: no state and no chart library.
 
 export const ADMIN_ICONS = {
-  buildings: Building2, apartments: DoorOpen, users: Users, payments: Banknote, expenses: ReceiptText, issues: Wrench, suggestions: Lightbulb, files: Images,
+  buildings: Building2, apartments: DoorOpen, users: Users, servicePayments: HandCoins, payments: Banknote, expenses: ReceiptText, issues: Wrench, suggestions: Lightbulb, files: Images,
 };
 
 const point = (share: number, radius: number) => [100 - radius * Math.cos(Math.PI * share), 100 - radius * Math.sin(Math.PI * share)].map((n) => n.toFixed(2));
@@ -64,5 +64,19 @@ export function Donut({ title, caption, slices }: { title: string; caption: stri
         </li>
       ))}</ul>
     </div>
+  );
+}
+
+/** One bar for each month with its value written above, so it needs no axis or legend. */
+export function MonthBars({ bars, color }: { bars: { label: string; value: number; text: string }[]; color: string }) {
+  const max = Math.max(1, ...bars.map((b) => b.value));
+  return (
+    <ul className="mt-auto flex items-end gap-2 pt-6">{bars.map((b) => (
+      <li key={b.label} className="flex min-w-0 flex-1 flex-col-reverse text-center text-xs">
+        <span className="mt-2 border-t border-line pt-2 text-muted">{b.label}</span>
+        <span className="grow-y mx-auto w-full max-w-9 rounded-t" style={{ height: (b.value / max) * 110, background: color, marginBottom: "-0.5rem" }} />
+        <span className={`mb-1 whitespace-nowrap font-semibold tabular-nums ${b.value ? "" : "font-normal text-muted"}`}>{b.text}</span>
+      </li>
+    ))}</ul>
   );
 }

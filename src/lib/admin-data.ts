@@ -3,11 +3,12 @@ import type { Filter } from "mongodb";
 import { BREAKDOWN, FILTERS, optionLabel, toQuery, type AdminCollection } from "./admin";
 import { blockedReason } from "./auth/lockout";
 import type { MonthTotals } from "./data";
-import { addMonths, monthRange, paymentDays, today } from "./dates";
+import { addMonths, monthRange, paymentDays, today, toTbilisiDate } from "./dates";
 import { collections, getDb } from "./db";
 import { formatDate, formatMoney, formatPeriod, pick, type Dict } from "./i18n";
+import { serviceStatus } from "./service";
 import type {
-  ApartmentDoc, Author, BuildingDoc, ExpenseDoc, FileDoc, IssueDoc, Locale, LocalizedText, PaymentDoc, SuggestionDoc, UserDoc,
+  ApartmentDoc, Author, BuildingDoc, ExpenseDoc, FileDoc, IssueDoc, Locale, LocalizedText, PaymentDoc, ServicePaymentDoc, SuggestionDoc, UserDoc,
 } from "./types";
 
 // Like lib/data.ts, this decides what reaches the browser. Password hashes and sign-in ids never do.
@@ -29,7 +30,7 @@ export interface AdminRow {
 export interface BuildingOption { id: string; label: string }
 
 interface Docs {
-  buildings: BuildingDoc; apartments: ApartmentDoc; users: UserDoc; payments: PaymentDoc;
+  buildings: BuildingDoc; apartments: ApartmentDoc; users: UserDoc; servicePayments: ServicePaymentDoc; payments: PaymentDoc;
   expenses: ExpenseDoc; issues: IssueDoc; suggestions: SuggestionDoc; files: FileDoc;
 }
 interface Context {
@@ -63,9 +64,18 @@ const SHOW: { [K in AdminCollection]: (doc: Docs[K], c: Context) => Shown } = {
       text: {
         name: form.name, email: u.email, role: t.roles[u.role], status: optionLabel(t, "adminOptions", form.status), building: building(u.buildingId), apartmentNumber: u.apartmentNumber ? form.apartmentNumber : "",
         signIn: u.identities.map((i) => optionLabel(t, "adminOptions", i.provider)).join(", "), createdAt: formatDate(u.createdAt.toISOString(), t),
+        lastSeenAt: u.lastSeenAt ? formatDate(u.lastSeenAt.toISOString(), t) : "",
       },
     };
   },
+  servicePayments: (p, { t, building, person }) => ({
+    label: `${building(p.buildingId)}, ${formatPeriod(p.period, t)}, ${formatMoney(p.amount)}`,
+    form: { period: p.period, months: String(p.months), amount: gel(p.amount), method: p.method, paidOn: p.paidOn },
+    text: {
+      building: building(p.buildingId), period: formatPeriod(p.period, t), months: optionLabel(t, "adminOptions", String(p.months)), amount: formatMoney(p.amount),
+      method: t.method[p.method], paidOn: formatDate(p.paidOn, t), recordedBy: person(p.recordedBy),
+    },
+  }),
   payments: (p, { t, building, apartment, person }) => {
     const apartmentNumber = apartment(p.apartmentId);
     return {
@@ -122,7 +132,7 @@ const SHOW: { [K in AdminCollection]: (doc: Docs[K], c: Context) => Shown } = {
 
 // _id comes last so that equal values never swap between pages.
 const SORT: Record<AdminCollection, Record<string, 1 | -1>> = {
-  buildings: { name: 1, _id: 1 }, apartments: { buildingId: 1, number: 1 }, users: { createdAt: -1, _id: 1 }, payments: { paidOn: -1, _id: 1 },
+  buildings: { name: 1, _id: 1 }, apartments: { buildingId: 1, number: 1 }, users: { createdAt: -1, _id: 1 }, payments: { paidOn: -1, _id: 1 }, servicePayments: { paidOn: -1, _id: 1 },
   expenses: { date: -1, _id: 1 }, issues: { createdAt: -1, _id: 1 }, suggestions: { createdAt: -1, _id: 1 }, files: { createdAt: -1, _id: 1 },
 };
 
@@ -150,7 +160,7 @@ export async function getAdminPage(name: AdminCollection, filters: Record<string
   const ids = (key: string) => [...new Set(docs.map((d) => (d as unknown as Record<string, string>)[key]).filter(Boolean))];
   const [units, people] = await Promise.all([
     name === "payments" ? apartments.find({ _id: { $in: ids("apartmentId") } }).toArray() : [],
-    name === "payments" || name === "files" ? users.find({ _id: { $in: [...ids("recordedBy"), ...ids("uploadedBy")] } }, { projection: { name: 1 } }).toArray() : [],
+    name === "payments" || name === "servicePayments" || name === "files" ? users.find({ _id: { $in: [...ids("recordedBy"), ...ids("uploadedBy")] } }, { projection: { name: 1 } }).toArray() : [],
   ]);
   const buildingNames = new Map(buildings.map((b) => [b.id, b.label]));
   const numbers = new Map(units.map((a) => [a._id, String(a.number)]));
@@ -168,27 +178,69 @@ export async function getAdminPage(name: AdminCollection, filters: Record<string
   return { rows, total, page, pages };
 }
 
-/** Money, sign-ups and payment days across all buildings. */
+/** The buildings' own money and payment days. */
 export async function getOverview() {
-  const { buildings, expenses, payments, users } = await collections();
+  const { buildings, expenses, payments } = await collections();
   const date = today();
   const month = date.slice(0, 7);
   const monthly = (day: string) => [{ $group: { _id: { $substrCP: [`$${day}`, 0, 7] }, sum: { $sum: "$amount" } } }];
-  const [all, paid, spent, newUsers] = await Promise.all([
+  const [all, paid, spent] = await Promise.all([
     buildings.find({}, { projection: { openingBalance: 1, dueDay: 1 } }).toArray(),
     payments.aggregate<{ _id: string; sum: number }>(monthly("paidOn")).toArray(),
     expenses.aggregate<{ _id: string; sum: number }>(monthly("date")).toArray(),
-    users.countDocuments({ createdAt: { $gte: new Date(`${month}-01T00:00:00+04:00`) } }),
   ]);
   const sum = (rows: { sum: number }[]) => rows.reduce((total, r) => total + r.sum, 0);
   const of = (rows: { _id: string; sum: number }[], period: string) => rows.find((r) => r._id === period)?.sum ?? 0;
   const collected = sum(paid);
   const totalSpent = sum(spent);
   return {
-    collected, spent: totalSpent, newUsers,
+    collected, spent: totalSpent,
     balance: all.reduce((total, b) => total + b.openingBalance, 0) + collected - totalSpent,
     months: monthRange(addMonths(month, -5), month).map((period): MonthTotals => ({ period, income: of(paid, period), expense: of(spent, period) })),
     ...paymentDays(all.map((b) => b.dueDay), date),
+  };
+}
+
+/** The service fee of each building, and who uses the site. */
+export async function getService(locale: Locale) {
+  const { apartments, buildings, issues, servicePayments, users } = await collections();
+  const date = today();
+  const months = monthRange(addMonths(date.slice(0, 7), -5), date.slice(0, 7));
+  const weekAgo = toTbilisiDate(new Date(Date.now() - 7 * 86_400_000));
+  // shortcut: reads every building, account and fee payment at once; group in the database when there are thousands.
+  const [all, units, paid, people, active, waitingIssues] = await Promise.all([
+    buildings.find({}, { projection: { name: 1, address: 1, billingStart: 1 } }).toArray(),
+    apartments.aggregate<{ _id: string; count: number }>([{ $group: { _id: "$buildingId", count: { $sum: 1 } } }]).toArray(),
+    servicePayments.find({}).toArray(),
+    users.find({}, { projection: { buildingId: 1, name: 1, email: 1, role: 1, pending: 1, deactivatedAt: 1, createdAt: 1, lastSeenAt: 1 } }).toArray(),
+    users.countDocuments(toQuery("users", { recent: "yes" })),
+    issues.countDocuments(toQuery("issues", { status: "new", to: weekAgo })),
+  ]);
+  const counts = new Map(units.map((u) => [u._id, u.count]));
+  const names = new Map(all.map((b) => [b._id, pick(b.name, locale)]));
+  const seen = (u: UserDoc) => u.lastSeenAt?.toISOString() ?? "";
+  const latest = people.toSorted((a, b) => seen(b).localeCompare(seen(a)));
+  const rank = { overdue: 0, pending: 1, paid: 2 };
+  const rows = all.map((b) => {
+    const count = counts.get(b._id) ?? 0;
+    const chair = people.find((u) => u.buildingId === b._id && u.role === "chairperson" && !blockedReason(u));
+    return {
+      id: b._id, name: names.get(b._id)!, address: pick(b.address, locale), apartments: count,
+      ...serviceStatus(b.billingStart, count, paid.filter((p) => p.buildingId === b._id), date),
+      chair: chair && { name: pick(chair.name, locale), email: chair.email },
+      lastSeen: seen(latest.find((u) => u.buildingId === b._id) ?? ({} as UserDoc)),
+    };
+  }).sort((a, b) => rank[a.status] - rank[b.status] || b.debt - a.debt || a.name.localeCompare(b.name));
+  const perMonth = (of: (month: string) => number) => months.map((month) => ({ month, value: of(month) }));
+  const sum = (list: { amount: number }[]) => list.reduce((total, p) => total + p.amount, 0);
+  return {
+    rows, active, waitingIssues, weekAgo,
+    income: sum(paid), debt: rows.reduce((total, r) => total + r.debt, 0),
+    incomeByMonth: perMonth((month) => sum(paid.filter((p) => p.paidOn.startsWith(month)))),
+    signUpsByMonth: perMonth((month) => people.filter((u) => toTbilisiDate(u.createdAt).startsWith(month)).length),
+    visitors: latest.filter((u) => u.lastSeenAt).slice(0, 5).map((u) => ({
+      id: u._id, name: pick(u.name, locale), email: u.email, role: u.role, building: names.get(u.buildingId), at: seen(u),
+    })),
   };
 }
 

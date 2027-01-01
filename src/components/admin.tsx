@@ -98,7 +98,7 @@ function RecordForm({ collection, row, buildings, building, today, onClose }: {
             );
           }
           const needed = f.type === "password" ? !row : !f.optional;
-          const auto = f.name === "inviteCode" || f.name === "billingStart";
+          const auto = (collection === "servicePayments" && f.name === "amount") || f.name === "inviteCode" || f.name === "billingStart";
           return (
             <div key={f.name} className={f.type === "long" ? "sm:col-span-2" : ""}>
               <Field label={needed ? t.admin.fields[f.name] : `${t.admin.fields[f.name]} (${t.common.optional})`} hint={f.type === "password" ? t.admin.passwordHint : auto && !row ? t.admin.autoHint : undefined}>

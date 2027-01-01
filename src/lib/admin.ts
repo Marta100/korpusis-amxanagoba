@@ -1,11 +1,12 @@
 import type { Dict } from "./i18n";
+import { SERVICE_MONTHS } from "./service";
 import {
   EXPENSE_CATEGORIES, ISSUE_CATEGORIES, ISSUE_STATUSES, PAYMENT_METHODS, PRIORITIES, ROLES, SUGGESTION_CATEGORIES, SUGGESTION_STATUSES, USER_STATUSES,
 } from "./types";
 
 // What the admin panel shows for each collection. Adding a field here adds it to the form; saving it is in actions/admin.ts.
 
-export const ADMIN_COLLECTIONS = ["buildings", "apartments", "users", "payments", "expenses", "issues", "suggestions", "files"] as const;
+export const ADMIN_COLLECTIONS = ["buildings", "apartments", "users", "servicePayments", "payments", "expenses", "issues", "suggestions", "files"] as const;
 export type AdminCollection = (typeof ADMIN_COLLECTIONS)[number];
 export const isAdminCollection = (name: unknown): name is AdminCollection => ADMIN_COLLECTIONS.includes(name as AdminCollection);
 
@@ -50,6 +51,10 @@ export const FIELDS: Record<AdminCollection, AdminField[]> = {
     building, apartmentNumber, { name: "name", type: "text", max: 80 }, { name: "email", type: "email", max: 200 },
     select("role", ASSIGNABLE_ROLES, "roles"), select("status", USER_STATUSES, "adminOptions"), { name: "password", type: "password", optional: true },
   ],
+  servicePayments: [
+    building, { name: "period", type: "month" }, select("months", SERVICE_MONTHS, "adminOptions"), { ...amount, optional: true },
+    select("method", PAYMENT_METHODS, "method"), { name: "paidOn", type: "date" },
+  ],
   payments: [building, apartmentNumber, { name: "period", type: "month" }, amount, select("method", PAYMENT_METHODS, "method"), { name: "paidOn", type: "date" }],
   expenses: [
     building, title, { ...description, max: 1000, optional: true }, select("category", EXPENSE_CATEGORIES, "expenseCategory"), amount, { name: "date", type: "date" }, image,
@@ -68,7 +73,8 @@ export const FIELDS: Record<AdminCollection, AdminField[]> = {
 export const COLUMNS: Record<AdminCollection, FieldName[]> = {
   buildings: ["buildingName", "address", "inviteCode", "floors", "monthlyFee"],
   apartments: ["building", "number", "floor", "owner"],
-  users: ["name", "email", "role", "status", "building", "apartmentNumber"],
+  users: ["name", "email", "role", "status", "building", "apartmentNumber", "lastSeenAt"],
+  servicePayments: ["building", "period", "months", "amount", "method", "paidOn"],
   payments: ["building", "apartmentNumber", "period", "amount", "method", "paidOn"],
   expenses: ["title", "category", "amount", "date", "building"],
   issues: ["title", "category", "priority", "status", "building", "createdAt"],
@@ -122,6 +128,13 @@ export const FILTERS: Record<AdminCollection, AdminFilter[]> = {
     search("name", "email"), byBuilding, exact("apartmentNumber"), choice("role", ROLES, "roles"),
     choice("status", USER_STATUSES, "adminOptions", (value) => STATUS[value as keyof typeof STATUS]),
     choice("signIn", ["credentials", "google"], "adminOptions", (value) => ({ "identities.provider": value })),
+    choice("recent", YES_NO, "adminOptions", (value) => {
+      const since = { $gte: new Date(Date.now() - 30 * 86_400_000) };
+      return { lastSeenAt: value === "yes" ? since : { $not: since } };
+    }),
+  ],
+  servicePayments: [
+    byBuilding, choice("months", SERVICE_MONTHS, "adminOptions", (value) => ({ months: Number(value) })), choice("method", PAYMENT_METHODS, "method"), ...between("paidOn", "day"),
   ],
   // The apartment number is looked up first, see lib/admin-data.ts: payments store only the apartment's id.
   payments: [byBuilding, exact("apartmentNumber"), { name: "period", type: "month", where: (period) => ({ period }) }, choice("method", PAYMENT_METHODS, "method"), ...between("paidOn", "day")],
@@ -142,7 +155,7 @@ export const FILTERS: Record<AdminCollection, AdminFilter[]> = {
 
 /** The filters whose options are counted on the admin dashboard. */
 export const BREAKDOWN: Record<AdminCollection, FieldName[]> = {
-  buildings: ["bankAccount"], apartments: ["registered"], users: ["role", "status"], payments: ["method"],
+  buildings: ["bankAccount"], apartments: ["registered"], users: ["role", "status"], servicePayments: ["months"], payments: ["method"],
   expenses: ["category"], issues: ["status"], suggestions: ["status"], files: ["contentType"],
 };
 

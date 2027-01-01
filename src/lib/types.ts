@@ -79,6 +79,8 @@ export interface UserDoc {
   deactivatedAt?: Date;
   failedSignIns?: number;
   lockedUntil?: Date;
+  /** Updated at most once an hour. */
+  lastSeenAt?: Date;
   createdAt: Date;
 }
 
@@ -91,6 +93,19 @@ export interface PaymentDoc {
   amount: number;
   method: PaymentMethod;
   /** Calendar date of the payment, "YYYY-MM-DD". */
+  paidOn: string;
+  recordedBy: string;
+}
+
+/** What a building paid for using the site. Recorded by the admin. */
+export interface ServicePaymentDoc {
+  _id: string;
+  buildingId: string;
+  /** The first month paid for, "YYYY-MM". */
+  period: string;
+  months: number;
+  amount: number;
+  method: PaymentMethod;
   paidOn: string;
   recordedBy: string;
 }

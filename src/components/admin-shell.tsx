@@ -10,7 +10,7 @@ import { ADMIN_ICONS } from "./admin-charts";
 import { LocaleSwitch, Logo } from "./nav";
 import { useI18n, useSubmit } from "./providers";
 
-const MAIN: AdminCollection[] = ["buildings", "apartments", "users", "payments", "expenses"];
+const MAIN: AdminCollection[] = ["buildings", "apartments", "users", "servicePayments", "payments", "expenses"];
 const GENERAL: AdminCollection[] = ["issues", "suggestions", "files"];
 const item = "flex min-h-10 w-full items-center gap-3 rounded-lg px-3 text-sm font-medium";
 

@@ -39,7 +39,7 @@ export function BuildingForm({ name, address, monthlyFee, dueDay, openingBalance
   );
 }
 
-/** Only a price list: the site does not take the payment or know whether it was made. */
+/** Only a price list: the site does not take the payment. The admin records it in the admin panel. */
 export function ServiceFee({ apartments }: { apartments: number }) {
   const { t } = useI18n();
   const fee = serviceFee(apartments);

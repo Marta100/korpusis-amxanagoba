@@ -38,6 +38,7 @@ copy `.env.example` to `.env.local` and fill in `MONGODB_URI` and `JWT_SECRET`.
 - `src/actions/`: all changes. `guard.ts` checks the user and role on every call.
 - `src/lib/billing.ts`: paid / pending / overdue. Unpaid months become overdue after the building's due day (Tbilisi time).
 - The fund balance is always calculated: opening balance + payments − expenses.
+- Service fee for using the site: the admin records each payment in the admin panel; `src/lib/service.ts` works out who has paid.
 - Money is stored in tetri as whole numbers. Photos are shrunk in the browser and stored in MongoDB.
 
 ### Google sign-in

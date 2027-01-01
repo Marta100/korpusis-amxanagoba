@@ -9,6 +9,7 @@ import { collections, isDuplicateKey } from "@/lib/db";
 import { deleteImage, saveImage } from "@/lib/files";
 import { pick } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
+import { coveredMonths, SERVICE_MONTHS, serviceFee } from "@/lib/service";
 import {
   ISSUE_STATUSES, PAYMENT_METHODS, PRIORITIES, SUGGESTION_STATUSES, USER_STATUSES,
   type ActionResult, type ApartmentDoc, type LocalizedText, type UserDoc,
@@ -142,6 +143,32 @@ const SAVE: Record<AdminCollection, Save> = {
       throw error;
     }
     for (const apartmentId of new Set([apartment._id, old?.apartmentId ?? apartment._id])) await renameApartment(apartmentId);
+    return { ok: true };
+  },
+
+  async servicePayments(admin, form, id) {
+    const { apartments, servicePayments } = await collections();
+    const old = id ? await servicePayments.findOne({ _id: id }) : null;
+    if (id && !old) return fail("notFound");
+    const input = z.object({ period: monthSchema, months: z.enum(SERVICE_MONTHS).transform(Number), method: z.enum(PAYMENT_METHODS) }).safeParse(Object.fromEntries(form));
+    const building = await buildingFor(form, old);
+    if (!input.success || !building) return fail("invalid");
+    const amount = text(form, "amount").trim()
+      ? parseGel(form.get("amount"))
+      : serviceFee(await apartments.countDocuments({ buildingId: building._id })) * input.data.months;
+    if (!validAmount(amount)) return fail("amount");
+    const paidOn = text(form, "paidOn");
+    if (!pastDate(paidOn)) return fail("date");
+    const taken = new Set((await servicePayments.find({ buildingId: building._id, _id: { $ne: id } }).toArray()).flatMap(coveredMonths));
+    if (coveredMonths(input.data).some((month) => taken.has(month))) return fail("alreadyPaid");
+    const fields = { ...input.data, amount, paidOn };
+    try {
+      if (old) await servicePayments.updateOne({ _id: id }, { $set: fields });
+      else await servicePayments.insertOne({ _id: randomUUID(), buildingId: building._id, ...fields, recordedBy: admin._id });
+    } catch (error) {
+      if (isDuplicateKey(error)) return fail("alreadyPaid");
+      throw error;
+    }
     return { ok: true };
   },
 
@@ -293,10 +320,10 @@ const removed = (deleted: unknown): ActionResult => (deleted ? { ok: true } : fa
 
 const REMOVE: Record<AdminCollection, Remove> = {
   async buildings(_admin, id) {
-    const { buildings, users, apartments, payments, expenses, issues, suggestions, files } = await collections();
+    const { buildings, users, apartments, servicePayments, payments, expenses, issues, suggestions, files } = await collections();
     // Accounts go first so nobody can sign in to a half-deleted building; the building goes last so a failed delete can be repeated.
     await users.deleteMany({ buildingId: id });
-    await Promise.all([apartments, payments, expenses, issues, suggestions, files].map((c) => (c as typeof apartments).deleteMany({ buildingId: id })));
+    await Promise.all([apartments, servicePayments, payments, expenses, issues, suggestions, files].map((c) => (c as typeof apartments).deleteMany({ buildingId: id })));
     return removed((await buildings.deleteOne({ _id: id })).deletedCount);
   },
   async apartments(_admin, id) {
@@ -310,6 +337,7 @@ const REMOVE: Record<AdminCollection, Remove> = {
     if (user) await renameApartment(user.apartmentId);
     return removed(user);
   },
+  servicePayments: async (_admin, id) => removed((await (await collections()).servicePayments.deleteOne({ _id: id })).deletedCount),
   payments: async (_admin, id) => removed((await (await collections()).payments.deleteOne({ _id: id })).deletedCount),
   async expenses(admin, id) {
     const expense = await (await collections()).expenses.findOneAndDelete({ _id: id });

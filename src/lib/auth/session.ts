@@ -43,8 +43,12 @@ export async function clearGoogleSignUp() {
 export const getCurrentUser = cache(async (): Promise<UserDoc | null> => {
   const userId = await verifyToken((await cookies()).get(SESSION_COOKIE)?.value);
   if (!userId) return null;
-  const user = await (await collections()).users.findOne({ _id: userId });
-  return user && !blockedReason(user) ? user : null;
+  const { users } = await collections();
+  const user = await users.findOne({ _id: userId });
+  if (!user || blockedReason(user)) return null;
+  const now = new Date();
+  if (!user.lastSeenAt || now.getTime() - user.lastSeenAt.getTime() > 3_600_000) await users.updateOne({ _id: userId }, { $set: { lastSeenAt: now } });
+  return user;
 });
 
 /** For the admin panel: everyone else goes back to their own building. */

@@ -1,6 +1,6 @@
 import type { Db } from "mongodb";
 import { connectMongo } from "./mongo-client";
-import type { ApartmentDoc, BuildingDoc, ExpenseDoc, FileDoc, IssueDoc, PaymentDoc, SuggestionDoc, UserDoc } from "./types";
+import type { ApartmentDoc, BuildingDoc, ExpenseDoc, FileDoc, IssueDoc, PaymentDoc, ServicePaymentDoc, SuggestionDoc, UserDoc } from "./types";
 
 // Cached on globalThis so warm serverless invocations and dev hot reloads reuse one connection.
 const cache = globalThis as typeof globalThis & { __korpusiDb?: Promise<Db> };
@@ -41,6 +41,7 @@ async function ensureIndexes(db: Db) {
     // Guarantees that one apartment cannot pay for the same month twice.
     db.collection("payments").createIndex({ apartmentId: 1, period: 1 }, { unique: true }),
     db.collection("payments").createIndex({ buildingId: 1 }),
+    db.collection("servicePayments").createIndex({ buildingId: 1, period: 1 }, { unique: true }),
     db.collection("expenses").createIndex({ buildingId: 1, date: -1 }),
     db.collection("issues").createIndex({ buildingId: 1, createdAt: -1 }),
     db.collection("suggestions").createIndex({ buildingId: 1 }),
@@ -56,6 +57,7 @@ export async function collections() {
     apartments: db.collection<ApartmentDoc>("apartments"),
     users: db.collection<UserDoc>("users"),
     payments: db.collection<PaymentDoc>("payments"),
+    servicePayments: db.collection<ServicePaymentDoc>("servicePayments"),
     expenses: db.collection<ExpenseDoc>("expenses"),
     issues: db.collection<IssueDoc>("issues"),
     suggestions: db.collection<SuggestionDoc>("suggestions"),
