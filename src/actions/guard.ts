@@ -4,7 +4,7 @@ import { z } from "zod";
 import { getCurrentUser } from "@/lib/auth/session";
 import { pick } from "@/lib/i18n";
 import {
-  EXPENSE_CATEGORIES, isChairperson, ISSUE_CATEGORIES, PRIORITIES, SUGGESTION_CATEGORIES,
+  EXPENSE_CATEGORIES, isAdmin, isChairperson, ISSUE_CATEGORIES, PRIORITIES, SUGGESTION_CATEGORIES,
   type ActionResult, type Author, type Locale, type LocalizedText, type Role, type UserDoc,
 } from "@/lib/types";
 
@@ -66,7 +66,8 @@ export const authorOf = (user: UserDoc): Author => ({
 export async function withUser(role: Role | "any", run: (user: UserDoc) => Promise<ActionResult>): Promise<ActionResult> {
   const user = await getCurrentUser();
   if (!user) return fail("unauthorized");
-  if (role === "admin" ? user.role !== "admin" : role === "chairperson" && !isChairperson(user)) return fail("forbidden");
+  // The admin has no building, so the actions of a building are closed to them too.
+  if (isAdmin(user) !== (role === "admin") || (role === "chairperson" && !isChairperson(user))) return fail("forbidden");
   const result = await run(user);
   if (result.ok) revalidatePath("/", "layout");
   return result;

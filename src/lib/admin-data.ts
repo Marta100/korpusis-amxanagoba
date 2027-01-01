@@ -23,6 +23,8 @@ export interface AdminRow {
   /** Starting values for the edit form. */
   form: Record<string, string>;
   image?: string;
+  /** Can only be viewed. */
+  locked?: boolean;
 }
 export interface BuildingOption { id: string; label: string }
 
@@ -57,9 +59,9 @@ const SHOW: { [K in AdminCollection]: (doc: Docs[K], c: Context) => Shown } = {
   users: (u, { t, say, building }) => {
     const form = { apartmentNumber: String(u.apartmentNumber), name: say(u.name), email: u.email, role: u.role, status: userStatus(u) };
     return {
-      label: `${form.name}, ${u.email}`, form,
+      label: `${form.name}, ${u.email}`, form, locked: u.role === "admin",
       text: {
-        name: form.name, email: u.email, role: t.roles[u.role], status: optionLabel(t, "adminOptions", form.status), building: building(u.buildingId), apartmentNumber: form.apartmentNumber,
+        name: form.name, email: u.email, role: t.roles[u.role], status: optionLabel(t, "adminOptions", form.status), building: building(u.buildingId), apartmentNumber: u.apartmentNumber ? form.apartmentNumber : "",
         signIn: u.identities.map((i) => optionLabel(t, "adminOptions", i.provider)).join(", "), createdAt: formatDate(u.createdAt.toISOString(), t),
       },
     };

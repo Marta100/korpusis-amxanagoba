@@ -101,7 +101,7 @@ export const en: Dict = {
   suggestionStatus: { new: "New", planned: "Planned", done: "Done", declined: "Declined" },
   priority: { low: "Low", medium: "Medium", high: "High" },
   admin: {
-    title: "Admin panel", overview: "Statistics", sub: "Every record in the database in one place", toSite: "Back to the site",
+    title: "Admin panel", overview: "Statistics", sub: "Every record in the database in one place",
     collections: { buildings: "Buildings", apartments: "Apartments", users: "Users", payments: "Payments", expenses: "Expenses", issues: "Issues", suggestions: "Suggestions", files: "Files" },
     records: "records", sum: "Total amount", size: "Data size", storage: "Space on disk", indexes: "Indexes",
     add: "Add", view: "View", actions: "Actions", search: "Search", from: "From", to: "To", filter: "Filter", clear: "Clear filters",

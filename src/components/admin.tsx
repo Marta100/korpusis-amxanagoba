@@ -47,7 +47,7 @@ export function AdminTable({ collection, rows, buildings, building, today, filte
                         : <span className="line-clamp-2 break-words tabular-nums">{r.text[c] || "—"}</span>}
                     </td>
                   ))}
-                  <td className="px-2 py-1"><div className="flex justify-end">{actions.map(([kind, label, Icon]) => (
+                  <td className="px-2 py-1"><div className="flex justify-end">{actions.filter(([kind]) => kind === "view" || !r.locked).map(([kind, label, Icon]) => (
                     <button key={kind} type="button" title={label} aria-label={`${label}: ${r.label}`} onClick={() => setDialog({ kind, row: r })}
                       className={`grid size-10 place-items-center rounded-md text-muted ${kind === "delete" ? "hover:bg-overdue-bg hover:text-overdue" : "hover:bg-brand-50 hover:text-brand-800"}`}><Icon size={17} aria-hidden /></button>
                   ))}</div></td>

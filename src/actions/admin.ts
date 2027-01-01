@@ -1,7 +1,7 @@
 "use server";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { isAdminCollection, type AdminCollection } from "@/lib/admin";
+import { ASSIGNABLE_ROLES, isAdminCollection, type AdminCollection } from "@/lib/admin";
 import { hashPassword } from "@/lib/auth/providers/credentials";
 import { firstBilledMonth, newApartments, newInviteCode } from "@/lib/building";
 import { isValidDate, today } from "@/lib/dates";
@@ -10,7 +10,7 @@ import { deleteImage, saveImage } from "@/lib/files";
 import { pick } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
 import {
-  ISSUE_STATUSES, PAYMENT_METHODS, PRIORITIES, ROLES, SUGGESTION_STATUSES, USER_STATUSES,
+  ISSUE_STATUSES, PAYMENT_METHODS, PRIORITIES, SUGGESTION_STATUSES, USER_STATUSES,
   type ActionResult, type ApartmentDoc, type LocalizedText, type UserDoc,
 } from "@/lib/types";
 import {
@@ -101,15 +101,15 @@ const SAVE: Record<AdminCollection, Save> = {
     return { ok: true };
   },
 
-  async users(admin, form, id) {
+  async users(_admin, form, id) {
     const { users } = await collections();
     const old = id ? await users.findOne({ _id: id }) : null;
     if (id && !old) return fail("notFound");
-    const input = z.object({ name: nameSchema, email: emailSchema, role: z.enum(ROLES), status: z.enum(USER_STATUSES) }).safeParse(Object.fromEntries(form));
+    if (old?.role === "admin") return fail("adminAccess");
+    const input = z.object({ name: nameSchema, email: emailSchema, role: z.enum(ASSIGNABLE_ROLES), status: z.enum(USER_STATUSES) }).safeParse(Object.fromEntries(form));
     const password = text(form, "password");
     if (!input.success || ((password || !old) && !passwordSchema.safeParse(password).success)) return fail("invalid");
     const { name, email, role, status } = input.data;
-    if (id === admin._id && (role !== "admin" || status !== "active")) return fail("adminAccess");
     const building = await buildingFor(form, old);
     if (!building) return fail("invalid");
     const apartment = await apartmentFor(form, building._id);
@@ -294,7 +294,6 @@ const removed = (deleted: unknown): ActionResult => (deleted ? { ok: true } : fa
 const REMOVE: Record<AdminCollection, Remove> = {
   async buildings(_admin, id) {
     const { buildings, users, apartments, payments, expenses, issues, suggestions, files } = await collections();
-    if (await users.findOne({ buildingId: id, role: "admin" })) return fail("adminAccess");
     // Accounts go first so nobody can sign in to a half-deleted building; the building goes last so a failed delete can be repeated.
     await users.deleteMany({ buildingId: id });
     await Promise.all([apartments, payments, expenses, issues, suggestions, files].map((c) => (c as typeof apartments).deleteMany({ buildingId: id })));

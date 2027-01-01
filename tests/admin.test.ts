@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { BREAKDOWN, COLUMNS, FILTERS, readFilters, toQuery } from "../src/lib/admin";
+import { BREAKDOWN, COLUMNS, FIELDS, FILTERS, readFilters, toQuery } from "../src/lib/admin";
 import { paymentDays } from "../src/lib/dates";
 import { createLocalDb } from "../src/lib/local-db";
+import { ADMIN_EMAIL, isAdmin, isChairperson } from "../src/lib/types";
 
 test("unknown and malformed filters from the address are ignored", () => {
   assert.deepEqual(readFilters("users", { role: "owner", status: "active", apartmentNumber: "1e9", search: "  ", page: "2", passwordHash: "x" }), { status: "active" });
@@ -38,4 +39,12 @@ test("payment days: this week from Monday, and each building's next due day", ()
   const { week, deadlines } = paymentDays([15, 28, 15, 2], "2026-12-27"); // a Sunday
   assert.deepEqual([week[0].date, week[6].date, week[6].isToday], ["2026-12-21", "2026-12-27", true]);
   assert.deepEqual(deadlines, [{ date: "2026-12-28", buildings: 1 }, { date: "2027-01-02", buildings: 1 }, { date: "2027-01-15", buildings: 2 }]);
+});
+
+test("only the one email with the admin role is the admin, and the admin is not a chairperson", () => {
+  assert.equal(isAdmin({ role: "admin", email: ADMIN_EMAIL }), true);
+  assert.equal(isAdmin({ role: "admin", email: "other@example.com" }), false);
+  assert.equal(isAdmin({ role: "chairperson", email: ADMIN_EMAIL }), false);
+  assert.equal(isChairperson({ role: "admin" }), false);
+  assert.ok(!FIELDS.users.find((f) => f.name === "role")?.options?.includes("admin"));
 });

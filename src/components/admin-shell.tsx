@@ -1,5 +1,5 @@
 "use client";
-import { ChartPie, Globe, LogOut, Menu, Search, X } from "lucide-react";
+import { ChartPie, LogOut, Menu, Search, X } from "lucide-react";
 import Form from "next/form";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -25,7 +25,7 @@ export function AdminShell({ name, email, waiting, children }: {
   const close = () => setOpen(false);
   const current = [...MAIN, ...GENERAL].find((c) => path === `/admin/${c}`);
 
-  const link = (href: string, label: string, Icon: typeof Globe, count = 0) => {
+  const link = (href: string, label: string, Icon: typeof ChartPie, count = 0) => {
     const active = path === href;
     return (
       <Link key={href} href={href} onClick={close} aria-current={active ? "page" : undefined}
@@ -53,7 +53,6 @@ export function AdminShell({ name, email, waiting, children }: {
           {MAIN.map(collection)}
           <h2 className={heading}>{t.admin.general}</h2>
           {GENERAL.map(collection)}
-          {link("/dashboard", t.admin.toSite, Globe)}
           <button type="button" onClick={() => logout()} disabled={pending} className={`${item} text-left text-overdue hover:bg-overdue-bg`}><LogOut size={18} aria-hidden />{t.nav.logout}</button>
         </nav>
       </aside>

@@ -99,7 +99,7 @@ export const ka = {
   suggestionStatus: { new: "ახალი", planned: "დაგეგმილი", done: "შესრულებული", declined: "უარყოფილი" },
   priority: { low: "დაბალი", medium: "საშუალო", high: "მაღალი" },
   admin: {
-    title: "ადმინის პანელი", overview: "სტატისტიკა", sub: "მონაცემთა ბაზის ყველა ჩანაწერი ერთ სივრცეში", toSite: "საიტზე დაბრუნება",
+    title: "ადმინის პანელი", overview: "სტატისტიკა", sub: "მონაცემთა ბაზის ყველა ჩანაწერი ერთ სივრცეში",
     collections: { buildings: "კორპუსები", apartments: "ბინები", users: "მომხმარებლები", payments: "გადახდები", expenses: "ხარჯები", issues: "პრობლემები", suggestions: "იდეები", files: "ფაილები" },
     records: "ჩანაწერი", sum: "თანხა სულ", size: "მონაცემების ზომა", storage: "ადგილი დისკზე", indexes: "ინდექსები",
     add: "დამატება", view: "ნახვა", actions: "მოქმედებები", search: "ძებნა", from: "თარიღიდან", to: "თარიღამდე", filter: "გაფილტვრა", clear: "ფილტრის გასუფთავება",

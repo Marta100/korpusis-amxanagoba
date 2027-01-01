@@ -41,7 +41,7 @@ export function SuggestionChip({ status, t }: { status: SuggestionStatus; t: Dic
 /** Residents see "Apartment 14"; the chairperson also sees the name (see lib/data.ts). */
 export function authorLabel(a: AuthorView, t: Dict) {
   if (a.isMe) return t.common.you;
-  const base = isChairperson(a) ? t.roles.chairperson : t.common.apartment(a.apartmentNumber);
+  const base = a.role === "resident" ? t.common.apartment(a.apartmentNumber) : t.roles[a.role];
   return a.name ? `${a.name}, ${base}` : base;
 }
 

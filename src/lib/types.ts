@@ -4,8 +4,11 @@ export type LocalizedText = string | { ka: string; en: string };
 
 export const ROLES = ["resident", "chairperson", "admin"] as const;
 export type Role = (typeof ROLES)[number];
-/** An admin manages every building in the admin panel and is also a chairperson in their own building. */
-export const isChairperson = (user: { role: Role }) => user.role !== "resident";
+export const isChairperson = (user: { role: Role }) => user.role === "chairperson";
+
+/** The only account that can be the admin; the role alone is not enough. */
+export const ADMIN_EMAIL = "gogidzenatia5@gmail.com";
+export const isAdmin = (user: { role: Role; email: string }) => user.role === "admin" && user.email === ADMIN_EMAIL;
 
 /** See blockedReason() in lib/auth/lockout.ts for how a status is stored. */
 export const USER_STATUSES = ["active", "pending", "deactivated"] as const;
@@ -60,6 +63,7 @@ export interface ApartmentDoc {
 
 export interface UserDoc {
   _id: string;
+  /** The admin belongs to no building: both ids are "" and the apartment number is 0. */
   buildingId: string;
   apartmentId: string;
   apartmentNumber: number;

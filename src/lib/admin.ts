@@ -33,6 +33,9 @@ const amount: AdminField = { name: "amount", type: "money" };
 const image: AdminField = { name: "image", type: "image", optional: true };
 const select = (name: FieldName, options: readonly string[], labels: Labels, optional?: boolean): AdminField => ({ name, type: "select", options, labels, optional });
 
+/** The admin panel cannot make anyone else an admin. */
+export const ASSIGNABLE_ROLES = ["resident", "chairperson"] as const;
+
 export const FIELDS: Record<AdminCollection, AdminField[]> = {
   buildings: [
     { name: "buildingName", type: "text", max: 80 }, { name: "address", type: "text", max: 160 },
@@ -45,7 +48,7 @@ export const FIELDS: Record<AdminCollection, AdminField[]> = {
   apartments: [building, { name: "number", type: "number", max: 9999 }, { name: "floor", type: "number", max: 60 }, { name: "owner", type: "text", max: 80, optional: true }],
   users: [
     building, apartmentNumber, { name: "name", type: "text", max: 80 }, { name: "email", type: "email", max: 200 },
-    select("role", ROLES, "roles"), select("status", USER_STATUSES, "adminOptions"), { name: "password", type: "password", optional: true },
+    select("role", ASSIGNABLE_ROLES, "roles"), select("status", USER_STATUSES, "adminOptions"), { name: "password", type: "password", optional: true },
   ],
   payments: [building, apartmentNumber, { name: "period", type: "month" }, amount, select("method", PAYMENT_METHODS, "method"), { name: "paidOn", type: "date" }],
   expenses: [

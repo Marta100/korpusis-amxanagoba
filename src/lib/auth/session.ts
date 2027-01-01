@@ -3,7 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { cache } from "react";
 import { collections } from "../db";
-import type { UserDoc } from "../types";
+import { isAdmin, type UserDoc } from "../types";
 import type { GoogleProfile } from "./google";
 import { blockedReason } from "./lockout";
 import { GOOGLE_SIGN_UP_SECONDS, SESSION_COOKIE, SESSION_SECONDS, signGoogleSignUp, signToken, verifyGoogleSignUp, verifyToken } from "./token";
@@ -49,11 +49,12 @@ export const getCurrentUser = cache(async (): Promise<UserDoc | null> => {
 
 /** For the admin panel: everyone else goes back to their own building. */
 export async function requireAdmin(): Promise<UserDoc> {
-  const user = await requireUser();
-  return user.role === "admin" ? user : redirect("/dashboard");
+  const user = (await getCurrentUser()) ?? redirect("/login");
+  return isAdmin(user) ? user : redirect("/dashboard");
 }
 
-/** For pages: sends visitors without a session to the sign-in page. */
+/** For a building's pages. Visitors without a session go to the sign-in page, and the admin, who has no building, to the admin panel. */
 export async function requireUser(): Promise<UserDoc> {
-  return (await getCurrentUser()) ?? redirect("/login");
+  const user = (await getCurrentUser()) ?? redirect("/login");
+  return isAdmin(user) ? redirect("/admin") : user;
 }
