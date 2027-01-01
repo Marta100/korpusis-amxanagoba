@@ -29,7 +29,7 @@ export const en: Dict = {
     noAccount: "No account yet?", haveAccount: "Already have an account?",
     signedUp: "Account created. The chairperson needs to approve it before you can sign in.", joinBuilding: "Join a building", registerBuilding: "Register a building", joinHint: "Your building is already here and you have its code.",
     registerHint: "You become the chairperson and get a code to share with residents.", buildingName: "Building name", address: "Address", floors: "Floors",
-    apartmentCount: "Number of apartments", monthlyFee: "Monthly fee (₾)", dueDay: "Pay by day of month", openingBalance: "Money in the fund now (₾)", myApartmentNumber: "Your apartment number",
+    apartmentCount: "Number of apartments in total", apartmentsPerFloor: "How many apartments are there on each floor?", monthlyFee: "Monthly fee (₾)", dueDay: "Pay by day of month", openingBalance: "Money in the fund now (₾)", myApartmentNumber: "Your apartment number",
     bankRecipient: "Bank account recipient", iban: "IBAN", bankHint: "Residents see this when they need to pay. Fill in both fields or neither.",
     or: "or", google: "Continue with Google", googleAs: "Google account:", googleNext: "Choose your building to finish.", usePassword: "Use email and password instead",
     point1: "Fund balance and every expense, with any attached receipts", point2: "Payment status for each apartment", point3: "Issues with photos and live status",
@@ -104,7 +104,7 @@ export const en: Dict = {
   errors: {
     generic: "That didn't work. Please try again.", invalid: "Please check the fields and try again.", unauthorized: "Your session has ended. Please sign in again.",
     forbidden: "Only the chairperson can do this.", badCredentials: "The email or password is incorrect.", badInviteCode: "No building has this code.",
-    badApartment: "This building has no apartment with that number.", emailTaken: "An account with this email already exists.",
+    tooManyApartments: "There are more apartments in total than fit on the floors. Check the floors, apartments per floor and total.", badApartment: "This building has no apartment with that number.", emailTaken: "An account with this email already exists.",
     imageTooLarge: "The photo is too large.", imageType: "Choose a JPG, PNG or WebP photo.", amount: "Enter an amount from 0.01 to 1,000,000 ₾.",
     date: "The date is invalid or in the future.", alreadyPaid: "This month is already paid. Refresh the page.", notFound: "Record not found. Refresh the page.",
     noMonths: "Select at least one month.", pendingApproval: "Your account is waiting for the chairperson's approval.", deactivated: "The chairperson deactivated your account.",

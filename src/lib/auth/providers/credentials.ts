@@ -50,15 +50,16 @@ export async function registerResident(input: Account & { inviteCode: string }):
 
 /** Creates an empty building with its own code. Whoever registers it is its chairperson and sees no other building. */
 export async function registerBuilding(
-  input: Account & Omit<BuildingDoc, "_id" | "name" | "inviteCode" | "billingStart"> & { buildingName: string; apartmentCount: number },
+  input: Account & Omit<BuildingDoc, "_id" | "name" | "inviteCode" | "billingStart"> & { buildingName: string; apartmentCount: number; apartmentsPerFloor: number },
 ): Promise<AuthResult> {
   const { buildings, apartments, users } = await collections();
+  if (input.apartmentCount > input.floors * input.apartmentsPerFloor) return { ok: false, error: "tooManyApartments" };
   if (input.apartmentNumber > input.apartmentCount) return { ok: false, error: "badApartment" };
   if (await users.findOne({ email: input.email })) return { ok: false, error: "emailTaken" };
 
   const { address, floors, monthlyFee, dueDay, openingBalance, bankAccount } = input;
   const _id = randomUUID();
-  const units = newApartments(_id, input.apartmentCount, floors);
+  const units = newApartments(_id, input.apartmentCount, floors, input.apartmentsPerFloor);
   const own = units[input.apartmentNumber - 1];
   own.owner = input.name;
   // The account comes last: if a step fails, all that is left is a building nobody can open, and signing up again works.

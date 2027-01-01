@@ -100,12 +100,13 @@ export function SignUpForm({ google, registerFirst = false, children }: { google
             <Field label={t.auth.address}><input className="input" name="address" required minLength={2} maxLength={160} /></Field>
             <div className="grid grid-cols-2 items-end gap-3">
               <Field label={t.auth.floors}><input {...numberInput} name="floors" max={60} /></Field>
+              <Field label={t.auth.apartmentsPerFloor}><input {...numberInput} name="apartmentsPerFloor" max={500} /></Field>
               <Field label={t.auth.apartmentCount}><input {...numberInput} name="apartmentCount" max={500} /></Field>
+              <Field label={t.auth.myApartmentNumber}><input {...numberInput} name="apartmentNumber" /></Field>
               <Field label={t.auth.monthlyFee}><input {...moneyInput} name="monthlyFee" /></Field>
               <Field label={t.auth.dueDay}><input {...numberInput} name="dueDay" max={28} defaultValue={15} /></Field>
-              <Field label={t.auth.openingBalance}><input {...moneyInput} name="openingBalance" defaultValue="0" /></Field>
-              <Field label={t.auth.myApartmentNumber}><input {...numberInput} name="apartmentNumber" /></Field>
             </div>
+            <Field label={t.auth.openingBalance}><input {...moneyInput} name="openingBalance" defaultValue="0" /></Field>
             <Field label={`${t.auth.bankRecipient} (${t.common.optional})`}><input className="input" name="bankRecipient" maxLength={120} /></Field>
             <Field label={`${t.auth.iban} (${t.common.optional})`} hint={t.auth.bankHint}><input className="input" name="iban" autoCapitalize="characters" autoComplete="off" maxLength={42} /></Field>
           </>

@@ -4,11 +4,14 @@ import { getBilling } from "../src/lib/billing";
 import { firstBilledMonth, newApartments, newInviteCode } from "../src/lib/building";
 import { serviceFee } from "../src/lib/service";
 
-test("a new building's apartments fill every floor evenly", () => {
-  assert.deepEqual(newApartments("b", 6, 3).map((a) => [a.number, a.floor]), [[1, 1], [2, 1], [3, 2], [4, 2], [5, 3], [6, 3]]);
-  const uneven = newApartments("b", 25, 8);
-  assert.equal(uneven[0].floor, 1);
-  assert.equal(uneven.at(-1)!.floor, 8);
+test("apartments are placed by how many each floor has", () => {
+  const floors = (count: number, total: number, perFloor: number) => newApartments("b", count, total, perFloor).map((a) => a.floor);
+  assert.deepEqual(floors(6, 3, 2), [1, 1, 2, 2, 3, 3]);
+  assert.deepEqual(floors(5, 3, 2), [1, 2, 2, 3, 3]); // a smaller first floor
+  assert.deepEqual(floors(4, 3, 2), [2, 2, 3, 3]); // shops on the first floor
+  const uneven = floors(88, 16, 6); // some floors have fewer, so they are spread out
+  assert.equal(uneven[0], 1);
+  assert.equal(uneven.at(-1), 16);
 });
 
 test("nobody is overdue on the day a building is registered", () => {

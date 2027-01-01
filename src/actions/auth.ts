@@ -14,7 +14,7 @@ const email = z.string().trim().toLowerCase().pipe(z.email().max(200));
 // bcrypt only reads the first 72 bytes, so longer passwords are refused instead of silently cut.
 const password = z.string().min(8).refine((p) => new TextEncoder().encode(p).length <= 72);
 const account = z.object({ name: z.string().trim().min(2).max(80), apartmentNumber: whole(9999) });
-const newBuilding = buildingFields.extend({ ...account.shape, floors: whole(60), apartmentCount: whole(500) }).refine(bothOrNoBankFields);
+const newBuilding = buildingFields.extend({ ...account.shape, floors: whole(60), apartmentCount: whole(500), apartmentsPerFloor: whole(500) }).refine(bothOrNoBankFields);
 
 /** For Google sign-ups the email comes from the signed cookie, never from the form. */
 async function readLogin(form: FormData): Promise<{ ok: true; login: credentials.Login } | { ok: false; error: string }> {

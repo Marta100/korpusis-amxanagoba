@@ -26,6 +26,8 @@ export function ApartmentsView({ apartments, isChair, fee, dueDay, inviteCode, b
   const selected = apartments.find((a) => a.id === selectedId);
   const mine = apartments.find((a) => a.isMine);
   const floors = [...new Set(apartments.map((a) => a.floor))].sort((a, b) => b - a);
+  // One row per floor where there is room: 3 to 6 apartments wide.
+  const columns = Math.min(6, Math.max(3, ...floors.map((f) => apartments.filter((a) => a.floor === f).length)));
   const rows = apartments.filter((a) => !filter || a.status === filter);
 
   return (
@@ -51,7 +53,7 @@ export function ApartmentsView({ apartments, isChair, fee, dueDay, inviteCode, b
             {floors.map((floor) => (
               <div key={floor} className="flex items-center gap-2 py-1">
                 <span className="w-5 shrink-0 text-center text-xs font-semibold tabular-nums text-muted" title={t.common.floor(floor)}>{floor}</span>
-                <div className="grid flex-1 grid-cols-3 gap-2">
+                <div className="grid flex-1 grid-cols-3 gap-2 sm:grid-cols-[repeat(var(--columns),minmax(0,1fr))]" style={{ "--columns": columns } as React.CSSProperties}>
                   {apartments.filter((a) => a.floor === floor).map((a) => {
                     const [style, Icon] = WINDOW[a.status];
                     const className = `tile flex min-h-11 items-center justify-between gap-1 rounded-md border px-2.5 text-sm font-bold tabular-nums ${style} ${a.isMine ? "ring-2 ring-brand-700 ring-offset-1" : ""} ${filter && a.status !== filter ? "opacity-25" : ""}`;

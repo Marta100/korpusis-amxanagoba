@@ -6,11 +6,17 @@ import type { ApartmentDoc } from "./types";
 const CODE_CHARS = "23456789ABCDEFGHJKMNPQRSTUVWXYZ";
 export const newInviteCode = () => Array.from({ length: 8 }, () => CODE_CHARS[randomInt(CODE_CHARS.length)]).join("");
 
-/** Apartments 1..count, spread evenly from the first floor up. */
-export const newApartments = (buildingId: string, count: number, floors: number): ApartmentDoc[] =>
-  Array.from({ length: count }, (_, i) => ({
-    _id: `${buildingId}-apt-${i + 1}`, buildingId, number: i + 1, floor: Math.floor((i * floors) / count) + 1, owner: "",
+/**
+ * Apartments 1..count from the bottom up, `perFloor` on each floor. The first floor may have fewer (an entrance or shops);
+ * when more than that is missing, the floors differ and the apartments are spread evenly.
+ */
+export const newApartments = (buildingId: string, count: number, floors: number, perFloor: number): ApartmentDoc[] => {
+  const missing = floors * perFloor - count;
+  return Array.from({ length: count }, (_, i) => ({
+    _id: `${buildingId}-apt-${i + 1}`, buildingId, number: i + 1, owner: "",
+    floor: Math.floor(missing <= perFloor ? (i + missing) / perFloor : (i * floors) / count) + 1,
   }));
+};
 
 /** Starts next month once this month's due day has passed, so nobody is overdue on the first day. */
 export const firstBilledMonth = (today: string, dueDay: number) =>
